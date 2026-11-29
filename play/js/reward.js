@@ -15,7 +15,7 @@ function R(){var s=S();var r=s.reward;if(!r)r=s.reward={};
   if(!r.dadPin)r.dadPin='1205';
   if(!r.pin1205){if(!r.pinChanged&&r.pin==='0000'){r.pin='1205';r.pinChanged=true;}r.pin1205=1;} // t48u：預設家長密碼改為爸爸指定的密碼（已自訂者保留）
   if(!r.alts)r.alts=[{id:'a1',emoji:'🎲',name:'跟爸爸玩桌遊',cost:5},{id:'a2',emoji:'📖',name:'多聽一個睡前故事',cost:5},{id:'a3',emoji:'🍽️',name:'週末選晚餐',cost:5}];
-  if(!r.reset9){r.bal=0;r.earned=0;r.log=[];r.day={};r.reset9=new Date().toISOString();try{API.save();}catch(e){}} // 2026-11 新規則上線：存摺歸零一次（設定與密碼保留）
+  if(!r.reset9){if(!((+r.bal||0)>0||(+r.earned||0)>0||(r.log&&r.log.length)||(r.hist&&r.hist.length))){r.bal=0;r.earned=0;r.log=[];r.day={};}r.reset9=new Date().toISOString();try{API.save();}catch(e){}} // 僅在存摺本身是空的時歸零，避免把雲端同步來的星星清掉
   return r;}
 function esc(s){return API.esc(s);}
 function rewards(){var r=R();return [{id:'dora',emoji:'📺',name:'看哆啦A夢 '+r.min+' 分鐘',cost:r.cost,min:r.min,yt:true}].concat(r.alts.map(function(a){return {id:a.id,emoji:a.emoji||'🎁',name:a.name,cost:Math.max(1,+a.cost||r.cost),min:0};}));}

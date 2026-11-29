@@ -10,7 +10,7 @@ var QKEY='zhuyinSpace.cloudQueue';
 var FAMILY='main';
 var KID_EMAIL=(window.ZY_FIREBASE_META&&window.ZY_FIREBASE_META.kidEmail)||'lvn@david-s-school-education.firebaseapp.com';
 var CHILD=(window.ZY_FIREBASE_META&&window.ZY_FIREBASE_META.childName)||'律恩';
-var app=null, auth=null, db=null, unsub=[], ready=false, applying=false;
+var app=null, auth=null, db=null, unsub=[], ready=false, applying=false, importReady=false, conflictPending=false, willReload=false;
 var sess={t0:0, title:'', area:'', key:'', qs:[], flushed:false};
 var appliedStars={};
 
@@ -63,12 +63,13 @@ function init(){
 function onAuth(u){
   unsub.forEach(function(fn){try{fn();}catch(e){}});unsub=[];
   paintChip();
-  if(!u){return;}
+  if(!u){importReady=false;conflictPending=false;return;}
   if(dadOn())return;
   afterLogin(u);
 }
 
 function afterLogin(u){
+  importReady=false;conflictPending=false;willReload=false;
   var st=cloudState();
   st.uid=u.uid;st.email=u.email||KID_EMAIL;st.loggedInAt=now();
   setCloudState(st);
@@ -77,6 +78,8 @@ function afterLogin(u){
     var fam=snap.data()||{};
     if(fam.kidUid&&fam.kidUid!==u.uid){toast('這個登入不是律恩的帳號');auth.signOut();return;}
     return decideImport().then(function(){
+      if(willReload)return;
+      importReady=true;
       listen();
       flushQueue();
       paintChip();
@@ -89,12 +92,47 @@ function afterLogin(u){
 function progressEmpty(p){
   if(!p)return true;
   var s=p.data||p;
+  if(!s||typeof s!=='object')return true;
   var r=s.reward||{};
+  if((+r.earned||0)>0||(+r.bal||0)>0)return false;
+  if(r.hist&&r.hist.length)return false;
+  if(r.log&&r.log.length)return false;
   var lvp=s.lvp||{};
-  var hasLvp=false;for(var k in lvp){if(lvp[k]&&((lvp[k].stars||0)>0||(lvp[k].runs||0)>0||(lvp[k].tries||0)>0)){hasLvp=true;break;}}
+  for(var k in lvp){var v=lvp[k];if(v&&((v.stars||0)>0||(v.runs||0)>0||(v.tries||0)>0||v.done))return false;}
   var stroke=s.stroke||{};
-  var hasStroke=false;for(var c in stroke){if(stroke[c]&&stroke[c].st&&stroke[c].st.some(function(n){return n>0;})){hasStroke=true;break;}}
-  return !hasLvp&&!hasStroke&&!(r.earned>0)&&!(r.bal>0)&&!(r.hist&&r.hist.length);
+  for(var c in stroke){
+    var st=stroke[c]&&stroke[c].st;
+    if(Array.isArray(st)&&st.some(function(n){return n>0;}))return false;
+    if(stroke[c]&&(stroke[c].done||stroke[c].stars))return false;
+  }
+  var missions=s.missions||{};
+  for(var m in missions){if((missions[m]||0)>0)return false;}
+  var mix=s.mix||{};
+  for(var x in mix){if(mix[x]&&((mix[x].stars||0)>0||mix[x].done))return false;}
+  var stats=s.stats||{};
+  for(var y in stats){if(stats[y]&&((stats[y].ok||0)>0||(stats[y].n||0)>0))return false;}
+  if((s.fuel||0)>0)return false;
+  if(s.tests&&s.tests.length)return false;
+  return true;
+}
+function localIsPoorer(loc,cloud){
+  var a=previewOf(loc),b=previewOf(cloud);
+  return (a.earned||0)<(b.earned||0);
+}
+function adoptState(data){
+  if(!data||typeof data!=='object')return;
+  if(data.reward&&((+data.reward.bal||0)>0||(+data.reward.earned||0)>0||(data.reward.log&&data.reward.log.length)||(data.reward.hist&&data.reward.hist.length))&&!data.reward.reset9){
+    data.reward.reset9='cloud-import';
+  }
+  var cur=null;
+  try{if(window.ZYAPI&&window.ZYAPI.S)cur=window.ZYAPI.S();}catch(e){}
+  persistLocal(data);
+  if(cur){
+    Object.keys(cur).forEach(function(k){delete cur[k];});
+    Object.keys(data).forEach(function(k){cur[k]=data[k];});
+  }
+  try{if(window.ZYReward&&window.ZYReward.hudBank)window.ZYReward.hudBank();}catch(e){}
+  try{if(window.ZYAPI&&window.ZYAPI.hud)window.ZYAPI.hud();}catch(e){}
 }
 
 function localSnapshot(){
@@ -117,9 +155,8 @@ function decideImport(){
     var localEmpty=progressEmpty(loc);
     var cloudEmpty=progressEmpty(cloud);
     if(localEmpty&&cloudEmpty)return Promise.resolve();
-    if(localEmpty&&!cloudEmpty)return applyCloud(cloud,false);
+    if(localEmpty&&!cloudEmpty)return applyCloud(cloud,true);
     if(!localEmpty&&cloudEmpty)return importLocal(loc,'第一次登入：已把這台的進度匯入律恩的帳號');
-    // both have data
     if(sameProgress(loc,cloud))return Promise.resolve();
     return openConflict(loc,cloud);
   });
@@ -132,9 +169,16 @@ function sameProgress(a,b){
 
 function importLocal(loc,msg){
   if(dadOn())return Promise.resolve();
+  if(progressEmpty(loc)){
+    return pref().get().then(function(snap){
+      if(snap.exists&&!progressEmpty(snap.data()))return applyCloud(snap.data(),true);
+      return Promise.resolve();
+    });
+  }
   loc.importedAt=now();
   loc.importedFrom='device';
-  return pref().set(loc,{merge:true}).then(function(){
+  loc.updatedAt=now();
+  return pref().set(loc).then(function(){
     return col().collection('audit').add({t:now(),by:'律恩',text:msg||'從本機匯入既有進度'});
   }).then(function(){
     var st=cloudState();st.importedAt=now();setCloudState(st);
@@ -146,21 +190,25 @@ function applyCloud(cloud,reload){
   if(!cloud||!cloud.data)return Promise.resolve();
   var cur=S();
   var data=JSON.parse(JSON.stringify(cloud.data));
-  if(cur.reward){
+  if(cur&&cur.reward){
     data.reward=data.reward||{};
     if(cur.reward.pin)data.reward.pin=cur.reward.pin;
     if(cur.reward.dadPin)data.reward.dadPin=cur.reward.dadPin;
   }
-  if(cur.device)data.device=cur.device;
+  if(cur&&cur.device)data.device=cur.device;
   applying=true;
-  persistLocal(data);
+  adoptState(data);
   applying=false;
   toast('已改用帳號裡的進度');
-  if(reload!==false)setTimeout(function(){location.reload();},600);
+  if(reload!==false){
+    willReload=true;
+    setTimeout(function(){location.reload();},200);
+  }
   return Promise.resolve();
 }
 
 function openConflict(loc,cloud){
+  conflictPending=true;
   return col().collection('conflict').doc('pending').set({
     t:now(), resolved:false,
     local:loc.preview, cloud:previewOf(cloud),
@@ -186,8 +234,8 @@ function showConflict(loc,cloud){
     if(window.ZYReward&&window.ZYReward._pin)window.ZYReward._pin('確認進度要怎麼合併',fn,null,{sub:'請爸爸輸入家長密碼',force:true});
     else fn();
   }
-  document.getElementById('zy-use-local').onclick=function(){needDad(function(){importLocal(loc,'爸爸決定：用這台裝置的進度覆寫雲端').then(function(){resolveConflict();d.remove();});});};
-  document.getElementById('zy-use-cloud').onclick=function(){needDad(function(){applyCloud(cloud,true);resolveConflict();d.remove();});};
+  document.getElementById('zy-use-local').onclick=function(){needDad(function(){conflictPending=false;importLocal(loc,'爸爸決定：用這台裝置的進度覆寫雲端').then(function(){resolveConflict();d.remove();});});};
+  document.getElementById('zy-use-cloud').onclick=function(){needDad(function(){conflictPending=false;applyCloud(cloud,true);resolveConflict();d.remove();});};
   document.getElementById('zy-c-later').onclick=function(){d.remove();};
 }
 
@@ -210,9 +258,16 @@ function onSave(/*S*/){
 }
 
 function pushProgress(){
-  if(dadOn()||!loggedIn())return;
+  if(applying||dadOn()||!loggedIn()||!importReady||conflictPending||willReload)return;
   var loc=snapshotForUpload();
-  pref().set(loc,{merge:true}).catch(function(){enqueue('progress',loc);});
+  pref().get().then(function(snap){
+    var cloud=snap.exists?snap.data():null;
+    if(!progressEmpty(cloud)&&progressEmpty(loc))return;
+    if(!progressEmpty(cloud)&&localIsPoorer(loc,cloud))return;
+    if(cloud&&cloud.importedAt)loc.importedAt=cloud.importedAt;
+    loc.updatedAt=now();
+    return pref().set(loc);
+  }).catch(function(){enqueue('progress',loc);});
 }
 
 function enqueue(kind,payload){
@@ -223,7 +278,13 @@ function flushQueue(){
   var q=queue();if(!q.length)return;
   var left=[];
   var jobs=q.map(function(item){
-    if(item.kind==='progress')return pref().set(item.payload,{merge:true});
+    if(item.kind==='progress'){
+      return pref().get().then(function(snap){
+        var cloud=snap.exists?snap.data():null;
+        if(!progressEmpty(cloud)&&(progressEmpty(item.payload)||localIsPoorer(item.payload,cloud)))return;
+        return pref().set(item.payload);
+      });
+    }
     if(item.kind==='session')return col().collection('sessions').add(item.payload);
     if(item.kind==='audit')return col().collection('audit').add(item.payload);
     return Promise.resolve();
@@ -526,7 +587,8 @@ window.ZYCloud={
   endSession:endSession,
   loggedIn:loggedIn,
   init:init,
-  status:function(){return loggedIn()?'律恩已登入':'未登入（只存在這台裝置）';}
+  status:function(){return loggedIn()?'律恩已登入':'未登入（只存在這台裝置）';},
+  _test:{progressEmpty:progressEmpty,previewOf:previewOf,sameProgress:sameProgress,localIsPoorer:localIsPoorer,decideImport:decideImport,applyCloud:applyCloud,importLocal:importLocal,pushProgress:pushProgress,adoptState:adoptState,localSnapshot:localSnapshot,setImportReady:function(v){importReady=!!v;},setConflictPending:function(v){conflictPending=!!v;},isImportReady:function(){return importReady;}}
 };
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,0);});
