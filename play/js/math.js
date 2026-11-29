@@ -412,6 +412,7 @@ function showMQ(){
   function miss(v){if(!q.retried&&tries===1){sess.wrong.push({q:qText(q),ans:qAns(q),input:v,lv:sess.lv.id});var r=JSON.parse(JSON.stringify(q));r.retried=true;sess.qs.push(r);}}
   function reveal(v,timeout){if(over)return;over=true;tm.stop();var fb=$('fb');
     if(timeout){tries++;miss('⏰超時');}
+    try{if(window.ZYCloud)window.ZYCloud.noteAnswer({area:'數學',title:sess&&sess.lv&&('心算：'+sess.lv.name),key:sess&&sess.lv&&('math:'+sess.lv.id),prompt:(typeof qText==='function'?qText(q):''),expected:(typeof qAns==='function'?qAns(q):''),answer:timeout?'⏰超時':(v||''),ok:false,timeout:!!timeout,ms:tm&&tm.t0?Date.now()-tm.t0:0,retried:!!q.retried});}catch(e){}
     fb.className='feedback bad';
     fb.innerHTML=(timeout?'⏰ 超過 '+tm.sec+' 秒，這題先算「不會」<br>':'')+'正確答案是 <b>'+qAns(q)+'</b><small>'+eqStr(q)+'　一起看看怎麼算 👇</small>';$('padw').style.display='none';
     var ex=$('explain');ex.innerHTML='<div class="card" id="explayer"></div>';var p=new Player($('explayer'),sceneFor(q));
@@ -421,7 +422,7 @@ function showMQ(){
     var bb=$('blkb');if(bb)bb.onclick=function(){p.stop();stopSay();bb.style.display='none';$('replay').style.display='none';ex.innerHTML='<div id="blkw"></div>';blocks($('blkw'),q.a,q.op,q.b);};$('next').onclick=function(){p.stop();stopSay();nextMQ();};}
   bindPad(document,4,function(v){if(over)return;if(q.col)$('qshow').innerHTML=colQ(q,v);else{var ab=$('ab');if(ab)ab.textContent=v===''?'?':v;}},function(v,clear){
     if(over)return;var ok=v===qAns(q);var fb=$('fb');
-    if(ok){over=true;tm.stop();if(!q.retried&&tries===0)sess.first++;if(regroup(q))sess.rg=true;API.S().fuel++;API.save();API.hud();fb.className='feedback ok';fb.innerHTML=rnd(['答對了！⭐','好厲害！🌟','心算小太空人！🚀','完美！🛸'])+'<small>'+eqStr(q)+'</small>';
+    if(ok){over=true;tm.stop();if(!q.retried&&tries===0)sess.first++;try{if(window.ZYCloud)window.ZYCloud.noteAnswer({area:'數學',title:sess&&sess.lv&&('心算：'+sess.lv.name),key:sess&&sess.lv&&('math:'+sess.lv.id),prompt:(typeof qText==='function'?qText(q):''),expected:(typeof qAns==='function'?qAns(q):''),answer:v,ok:true,timeout:false,ms:tm&&tm.t0?Date.now()-tm.t0:0,retried:!!q.retried});}catch(e){}if(regroup(q))sess.rg=true;API.S().fuel++;API.save();API.hud();fb.className='feedback ok';fb.innerHTML=rnd(['答對了！⭐','好厲害！🌟','心算小太空人！🚀','完美！🛸'])+'<small>'+eqStr(q)+'</small>';
       say([rnd(['m_ok','m_ok2','m_ok3'])]);$('padw').style.pointerEvents='none';setTimeout(nextMQ,1100);return;}
     tries++;tm.stop();miss(v);
     fb.className='feedback bad';

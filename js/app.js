@@ -71,6 +71,7 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
 }
 function save(){if(window.ZYDad&&window.ZYDad.on())return; // 爸爸測試模式：不寫入
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+  try{if(window.ZYCloud)window.ZYCloud.onSave(S);}catch(e){}
 load();
 // ---------- no-repeat queues（抽完整輪才重洗） ----------
 function qState(key,ids){var q=S.q[key];
@@ -307,6 +308,7 @@ function showQ(){
     if(answered)return;answered=true;tm.stop();
     var o=b?q.options[+b.getAttribute('data-k')]:null;var ok=o===q.answer;var fb=document.getElementById('fb');
     if(!q.retried)record(w,ok,'practice');
+    try{if(window.ZYCloud)window.ZYCloud.noteAnswer({area:'注音',title:session&&session.title,key:session&&session.lk,prompt:w.word,expected:q.answer,answer:o||'',ok:ok,timeout:!b,ms:tm&&tm.t0?Date.now()-tm.t0:0,retried:!!q.retried});}catch(e){}
     consumeQ(q);
     if(ok){b.classList.add('ok');if(!q.retried){session.firstTry++;S.fuel++;}fb.className='feedback ok';fb.innerHTML=rnd(PRAISE)+'<small>'+esc(w.word)+'：'+zyStr(w.zy)+mpNote(q)+'</small>'+classicNote(w);revealMP(q);save();hud();
       setTimeout(nextQ,w.src?2200:1100);}
@@ -418,6 +420,7 @@ function bossQ(){
 }
 function bossResult(){
   var results=boss.words.map(function(w,i){var g=gradeWord(w,boss.answers[i]||'');if(boss.timeouts[i])g.ok=false;record(w,g.ok,'test');return {w:w,input:boss.answers[i]||'',g:g,to:boss.timeouts[i]};});
+  try{if(window.ZYCloud)results.forEach(function(r){window.ZYCloud.noteAnswer({area:'注音',title:'最終測試：聽音寫注音',key:'zy:boss',prompt:r.w.word,expected:zyStr(r.w.zy),answer:r.input,ok:r.g.ok,timeout:!!r.to,retried:false});});}catch(e){}
   var score=results.filter(function(r){return r.g.ok;}).length;var total=results.length;
   var wrong=results.filter(function(r){return !r.g.ok;});
   S.tests.push({date:new Date().toISOString(),score:score,total:total,words:results.map(function(r){return r.w.id;}),wrong:wrong.map(function(r){return {id:r.w.id,word:r.w.word,zy:zyStr(r.w.zy),input:(r.to?'⏰超時 ':'')+r.input};})});
@@ -497,6 +500,7 @@ window.ZY={planet:planet,startMission:startMission,startMix:startMix,mixPage:mix
   get session(){return session;},get boss(){return boss;}};
 if(window.ZYStroke)window.ZYStroke.init({S:function(){return S;},save:save,h:h,home:chinese,hud:hud,playAudio:playAudio,toast:toast,esc:esc,starStr:starStr});
 var API2={S:function(){return S;},save:save,h:h,hud:hud,playAudio:playAudio,toast:toast,esc:esc,starStr:starStr};
+window.ZYAPI=API2;
 window.ZYP.init(API2);
 if(window.ZYRad)window.ZYRad.init(Object.assign({back:chinese},API2));
 if(window.ZYMath)window.ZYMath.init(Object.assign({back:base},API2));

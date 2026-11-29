@@ -110,6 +110,7 @@ function showQ(){var q=quiz.qs[quiz.idx];var total=quiz.qs.length;
   var tm=window.ZYP.timer('choice',$('qtimer'),function(){answer(null);});
   setTimeout(function(){var go=function(){if(!done)tm.start();};if(q.type==='pick')chain([q.pa,q.e.aud],[q.prompt,q.e.c],go);else if(q.type==='odd')API.playAudio(q.pa,'哪一個字的部首和別人不一樣',go);else chain([q.pa,q.r.an],[q.prompt,q.r.name],go);tm.soon(7000);},250);
   function answer(b){if(done)return;done=true;tm.stop();var o=b?q.opts[+b.getAttribute('data-k')]:null;var ok=!!o&&o.id===q.answer;var fb=$('fb');
+   try{if(window.ZYCloud)window.ZYCloud.noteAnswer({area:'部首',title:quiz&&quiz.title,key:quiz&&quiz.lk,prompt:q.prompt||q.q||'',expected:q.answer,answer:o?(o.id||o.name||o):'',ok:ok,timeout:!b,ms:tm&&tm.t0?Date.now()-tm.t0:0,retried:!!q.retried});}catch(e){}
     var e=q.type==='pick'?q.e:q.type==='find'?CH[q.answer]:q.type==='odd'?q.e:null;
     if(e&&!q.retried){var st=R().stats[e.c]||(R().stats[e.c]={a:0,c:0});st.a++;if(ok)st.c++;}
     var expl=q.type==='pick'?'「'+q.e.c+'」的部首是「'+q.e.r.form+'」'+q.e.r.name+'，'+q.e.r.mean:q.type==='find'?'「'+q.answer+'」的部首是「'+q.r.form+'」'+q.r.name:q.type==='mean'?'「'+q.r.form+'」的字大多'+q.r.mean+'，例如 '+q.r.ex.slice(0,3).map(function(x){return x.c;}).join('、'):q.explain;

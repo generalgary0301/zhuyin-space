@@ -199,6 +199,7 @@ function practice(ch,stage){
     if(stage===0||P.streak>=1)hintAnim();
   }
   function complete(){P.done=true;count();var r=rec(ch);var first=!(r.st[stage]>0);r.st[stage]++;r.last=Date.now();
+    try{if(window.ZYCloud)window.ZYCloud.noteAnswer({area:'筆順',title:'「'+ch+'」筆順第 '+(stage+1)+' 關',key:'st:'+ch,prompt:ch+' 第 '+(stage+1)+' 關',expected:'完成',answer:'完成',ok:true,timeout:false,ms:0,retried:!first});}catch(e){}
     if(r.best[stage]===null||P.mist<r.best[stage])r.best[stage]=P.mist;
     if(first)API.S().fuel+=3;API.save();API.hud();
     var perfect=P.mist===0;

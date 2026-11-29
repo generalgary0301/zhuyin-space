@@ -62,8 +62,9 @@ function ruleHTML(){var a=secs('choice'),b=secs('input');
 
 // ---------- 解鎖鏈與闖關地圖（由下往上） ----------
 function unlockedAll(){return !!((window.ZYDad&&window.ZYDad.on())||(S().unlock&&S().unlock.all));}
+function forced(key){if(!key)return false;var u=(S().unlock||{}).force||{};return !!u[key];}
 function chain(items){var free=unlockedAll();var nextSet=false;
-  return items.map(function(it){var st;if(it.done)st='done';else if(!nextSet){st='next';nextSet=true;}else st=free?'open':'locked';return st;});}
+  return items.map(function(it){var st;if(it.done)st='done';else if(!nextSet){st='next';nextSet=true;}else st=(free||forced(it.key)||forced(it.lk))?'open':'locked';return st;});}
 function mapHTML(items,opt){opt=opt||{};var sts=chain(items);
   var h='<div class="lvmap'+(opt.cls?' '+opt.cls:'')+'"><div class="lvstart">🚀 從這裡出發 ⬆</div>';
   items.forEach(function(it,i){var st=sts[i];
