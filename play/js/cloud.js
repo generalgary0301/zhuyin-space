@@ -1,11 +1,11 @@
-/* 律恩的太空學習基地・互動版 — ☁️ 雲端接點（預留，尚未接上）
+/* 律恩的太空學習基地・🎮 互動區 — ☁️ 雲端接點（預留，尚未接上）
  * 依 /workspace/zhuyin-tools/PARENT_ADMIN_SPEC.md：之後由「爸爸管理網站」配對律恩的 iPad，上傳練習紀錄、套用爸爸的設定。
  * 現在 enabled=false：不連網、不上傳、不改任何畫面或規則；只提供介面讓之後接 Firebase 時不必動關卡程式。
- * ・本機配對資料預定存在 localStorage['zhuyinPlay.cloud']（跟練習存檔 zhuyinPlay.v1 分開）。
+ * ・本機配對資料預定存在 localStorage['zhuyinSpace.cloud']（跟練習存檔 zhuyinSpace.v1 分開；互動區與原站共用）。
  * ・爸爸測試模式（1205）永遠不上傳。 */
 (function(){
 'use strict';
-var CKEY='zhuyinPlay.cloud';
+var CKEY='zhuyinSpace.cloud';
 function paired(){try{return JSON.parse(localStorage.getItem(CKEY)||'null');}catch(e){return null;}}
 /* 進度摘要（規格 4.2 progress）：不上傳 used[] 題目清單 */
 function summary(S){S=S||{};var lv={},p=S.lvp||{};for(var k in p){var x=p[k]||{};lv[k]={runs:x.runs||0,stars:x.stars||0,tries:x.tries||0};}

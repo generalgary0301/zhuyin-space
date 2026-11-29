@@ -24,7 +24,7 @@ function enter(){if(ON)return;
     iv=setInterval(check,15000);
     API.toast('🔑 爸爸測試模式：全部解鎖、不計成績');API.base();
   },null,{sub:'請輸入爸爸模式密碼',check:function(v){return v===pinOf();},force:true});}
-function exit(why){try{sessionStorage.setItem('zyPlayDadBye',why||'back');}catch(e){}
+function exit(why){try{sessionStorage.setItem('zyDadBye',why||'back');}catch(e){}
   // 注意：ON 不改回 false，確保重新載入前（pagehide 等）也不會把測試資料寫進去
   location.reload();}
 function playing(){try{var p=window.ZYReward._p&&window.ZYReward._p();return !!(p&&p.getPlayerState&&p.getPlayerState()===1);}catch(e){return false;}}
@@ -32,7 +32,7 @@ function check(){if(!ON)return;if(playing())last=Date.now();if(Date.now()-last>I
 ['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){last=Date.now();},true);});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
 function init(api){API=api;topBtn();var b=$('btn-dad');if(b)b.onclick=function(){if(ON)exit('');else enter();};
-  var bye=null;try{bye=sessionStorage.getItem('zyPlayDadBye');sessionStorage.removeItem('zyPlayDadBye');}catch(e){}
+  var bye=null;try{bye=sessionStorage.getItem('zyDadBye');sessionStorage.removeItem('zyDadBye');}catch(e){}
   if(bye)setTimeout(function(){API.toast(bye==='idle'?'⏰ 閒置 30 分鐘，已自動回到小孩模式':'👦 已回到小孩模式（測試資料沒有存下來）');},300);}
 function parentsBlocked(){return '<h1>👨‍👦 家長專區</h1><div class="card dad-note"><h2>🔑 目前是爸爸測試模式</h2><p>測試模式裡的操作都不會存下來，所以家長專區（改設定、密碼、備份、重設進度）先暫停使用，避免把測試資料混進律恩的紀錄。</p><p class="muted">要改設定：先按「回到小孩模式」，再進家長專區輸入家長密碼。</p><button class="btn" id="dad-exit2">👦 回到小孩模式</button><button class="btn ghost" id="back">⬅ 回太空基地</button></div>';}
 window.ZYDad={init:init,on:on,enter:enter,exit:exit,parentsBlocked:parentsBlocked,_idle:function(ms){IDLE=ms;},_check:check};

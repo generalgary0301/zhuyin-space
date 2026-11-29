@@ -54,7 +54,7 @@ function unitOf(syl,fin){var m=SYLRE.exec(syl);if(!m)return '';return fin?(m[4]|
 function swapUnit(syl,fin,to){if(!fin)return swapInit(syl,to);var m=SYLRE.exec(syl);if(!m||!m[4])return syl;return (m[1]||'')+(m[2]||'')+(m[3]||'')+to+(m[5]||'');}
 
 // ---------- storage ----------
-var KEY='zhuyinPlay.v1'; // 互動版：跟原站 zhuyinSpace.v1 分開存，不互相干擾
+var KEY='zhuyinSpace.v1'; // 互動區跟原站用同一份存檔（同一本星星存摺），格式完全相同、向下相容
 var DEF={ver:2,fuel:0,missions:{},mix:{},stats:{},tests:[],q:{},stroke:{},settings:{showHanzi:false,showEmoji:false,speed:1}};
 var S;
 function load(){try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
@@ -184,11 +184,12 @@ function home(){
 // ---------- 太空基地（最上層：國語、數學） ----------
 function base(){
   hud();try{if(window.ZYMath)window.ZYMath._stop&&window.ZYMath._stop();}catch(e){}
-  var html='<div class="ship">🚀</div><h1>律恩的太空學習基地</h1><p class="sub">艦長，今天要飛去哪一個星系？</p><p class="center"><span class="ctag">🎮 互動版・進度跟原本的網站分開存</span></p><div class="planet-grid">';
+  var html='<div class="ship">🚀</div><h1>律恩的太空學習基地</h1><p class="sub">艦長，今天要飛去哪一個星系？</p><p class="center"><span class="ctag">🎮 互動區・星星跟原本的存摺是同一本</span></p><div class="planet-grid">';
   html+='<button class="planet galaxy-btn wide" id="go-zh" style="background:linear-gradient(135deg,#ff9f43,#ee5253)"><div class="orb" style="font-size:40px">國</div><div class="pname" style="font-size:26px">📖 國語星系</div><div class="pstars">筆順 → 注音 → 部首</div></button>';
   html+='<button class="planet galaxy-btn wide" id="go-math" style="background:linear-gradient(135deg,#48dbfb,#6c5ce7)"><div class="orb" style="font-size:40px">＋</div><div class="pname" style="font-size:26px">🔢 數學星系</div><div class="pstars">加法・減法・進位退位・心算</div></button></div>';
   if(window.ZYReward)html+='<div class="planet-grid" style="margin-top:12px">'+window.ZYReward.homeCard()+'</div>';
   html+='<p class="muted center" style="margin-top:16px">內容依教育部十二年國教課綱（國小一、二年級）設計・兩個星系可以自由選・進度只存在這台裝置（'+esc(window.ZYP.device().name||'')+'）・右上角 👨‍👦 是家長專區</p>';
+  html+='<a class="btn ghost" id="go-orig" href="../" style="display:block;text-align:center;text-decoration:none">⬅ 回原本的學習基地</a>';
   h(html);
   document.getElementById('go-zh').onclick=chinese;
   document.getElementById('go-math').onclick=function(){window.ZYMath.open();};

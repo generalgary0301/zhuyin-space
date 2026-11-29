@@ -78,7 +78,7 @@ function bindMap(root,items,sts,onOpen){root.querySelectorAll('[data-node]').for
 function isOpen(items,i){return chain(items)[i]!=='locked';}
 
 // ---------- 裝置與備份 ----------
-var KEY='zhuyinPlay.v1';
+var KEY='zhuyinSpace.v1';
 function rid(n){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';var a=new Uint8Array(n);try{crypto.getRandomValues(a);}catch(e){for(var i=0;i<n;i++)a[i]=Math.floor(Math.random()*256);}for(var k=0;k<n;k++)s+=c[a[k]%c.length];return s;}
 function guessName(){var u=navigator.userAgent||'';if(/iPad|Macintosh/.test(u)&&'ontouchend' in document)return 'iPad';if(/iPhone/.test(u))return 'iPhone';if(/Android/.test(u))return /Mobile/.test(u)?'Android 手機':'Android 平板';return '電腦';}
 function device(){var s=S();if(!s.device||!s.device.id){s.device={id:rid(4)+'-'+rid(4),name:guessName(),created:new Date().toISOString()};API.save();}return s.device;}
@@ -95,7 +95,7 @@ function deviceCard(){var d=device();var ok=storageOK();
    (ok?'':'<div class="warnbox">⚠️ 這個瀏覽器現在<b>無法儲存進度</b>（可能是無痕／私密瀏覽）。關掉頁面後進度會消失！</div>')+
    '<div class="bar" style="display:block"><div>裝置名稱：<b id="dev-name">'+API.esc(d.name||'')+'</b> <button class="mini" id="dev-rename">✏️ 改名</button></div><div class="muted">裝置編號：<b>'+d.id+'</b>・建立於 '+fmtT(d.created)+(d.restored?'<br>曾從備份還原：'+API.esc(d.restored):'')+'</div><div class="muted">長期保存：<span id="dev-persist">'+persistState+'</span></div></div>'+
    '<p class="muted" style="margin:6px 0">每台手機／平板的成績都是<b>分開</b>的，不會互相帶過去。進度存在這台裝置的瀏覽器裡：<br>⚠️ 用<b>無痕／私密瀏覽</b>、或在設定裡<b>清除 Safari（瀏覽器）歷史紀錄與網站資料</b>，進度會被清掉。建議定期按「匯出備份」存一份。</p>'+
-   '<button class="btn blue" id="dev-export">💾 匯出備份（需家長密碼）</button><button class="btn ghost" id="dev-import">📥 匯入備份（需家長密碼）</button>'+'<p class="muted">🎮 互動版的進度跟原本的網站<b>分開存</b>。想把律恩原本的進度帶過來：在原網站按「匯出備份」，再到這裡按「匯入備份」（原網站的存檔不會被改動）。</p>'+
+   '<button class="btn blue" id="dev-export">💾 匯出備份（需家長密碼）</button><button class="btn ghost" id="dev-import">📥 匯入備份（需家長密碼）</button>'+'<p class="muted">🎮 互動區跟原本的學習網站用<b>同一份存檔</b>：進度、星星、存摺都通用。</p>'+
    '<h3 style="margin:12px 0 4px">🔐 闖關解鎖</h3><p class="muted" style="margin:0 0 6px">目前：'+(unlockedAll()?'<b>已全部解鎖</b>（可以跳著玩）':'依順序解鎖')+'</p>'+
    '<button class="btn ghost" id="lv-unlock">'+(unlockedAll()?'🔒 恢復依順序解鎖':'🔓 全部解鎖')+'（需家長密碼）</button><button class="btn ghost" id="lv-reset" style="color:#ff9aa8">♻️ 重設闖關進度（需家長密碼）</button>'+
    '<h3 style="margin:12px 0 4px">⏱ 每題作答時間</h3>'+

@@ -187,12 +187,21 @@ function base(){
   html+='<button class="planet galaxy-btn wide" id="go-zh" style="background:linear-gradient(135deg,#ff9f43,#ee5253)"><div class="orb" style="font-size:40px">國</div><div class="pname" style="font-size:26px">📖 國語星系</div><div class="pstars">筆順 → 注音 → 部首</div></button>';
   html+='<button class="planet galaxy-btn wide" id="go-math" style="background:linear-gradient(135deg,#48dbfb,#6c5ce7)"><div class="orb" style="font-size:40px">＋</div><div class="pname" style="font-size:26px">🔢 數學星系</div><div class="pstars">加法・減法・進位退位・心算</div></button></div>';
   if(window.ZYReward)html+='<div class="planet-grid" style="margin-top:12px">'+window.ZYReward.homeCard()+'</div>';
+  html+='<div class="planet-grid" style="margin-top:12px"><button class="planet galaxy-btn wide" id="go-play" style="background:linear-gradient(135deg,#20bf6b,#0fb9b1)"><div class="orb" style="font-size:40px">🎮</div><div class="pname" style="font-size:26px">🎮 互動區</div><div class="pstars">翻牌聽詞・聽音選圖・積木捆十（🔒 爸爸開啟）</div></button></div>';
   html+='<p class="muted center" style="margin-top:16px">內容依教育部十二年國教課綱（國小一、二年級）設計・兩個星系可以自由選・進度只存在這台裝置（'+esc(window.ZYP.device().name||'')+'）・右上角 👨‍👦 是家長專區</p>';
   h(html);
   document.getElementById('go-zh').onclick=chinese;
   document.getElementById('go-math').onclick=function(){window.ZYMath.open();};
+  document.getElementById('go-play').onclick=goPlay;
   if(window.ZYReward)window.ZYReward.bindHome();
 }
+// 🎮 互動區入口（/play/）：要先輸入爸爸模式密碼（預設 1205）；這次瀏覽 30 分鐘內可進出，重新整理後要重輸。原站其他區域不需密碼。
+var PGK='zyPlayGate',PGIDLE=30*60*1000;
+try{var nav0=performance.getEntriesByType('navigation')[0];if(nav0&&nav0.type==='reload')sessionStorage.removeItem(PGK);}catch(e){}
+function goPlay(){var t=0;try{t=+sessionStorage.getItem(PGK)||0;}catch(e){}
+  if(t&&Date.now()-t<PGIDLE){location.href='play/';return;}
+  window.ZYReward._pin('進入 🎮 互動區',function(){try{sessionStorage.setItem(PGK,String(Date.now()));}catch(e){}location.href='play/';},null,
+    {sub:'請爸爸輸入密碼',check:function(v){var R=window.ZYReward.R?window.ZYReward.R():{};return v===(R.dadPin||'1205');},force:true});}
 function strokeCount(){var Z=window.ZYStroke;if(!Z)return [0,0];return [Z.order.filter(function(c){return Z.symDone(c);}).length,Z.order.length];}
 function chinese(){
   hud();

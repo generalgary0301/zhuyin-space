@@ -166,3 +166,4 @@ input,select,textarea{font-size:17px;border-radius:12px;border:2px solid #e3d5b8
 .blk .bans button.good{background:#d3f9d8}.blk .bans button.bad{background:#ffe3e3}
 /* 爸爸模式橫幅在淺色上 */
 #dad-banner{top:64px}
+body.pg-locked #app,body.pg-locked .hud,body.pg-locked header,body.pg-locked .top{filter:blur(14px);pointer-events:none}
