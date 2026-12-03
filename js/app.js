@@ -142,7 +142,7 @@ var CHEER=['沒關係，再聽一次 💪','差一點點！加油 🌈','太空�
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 function missionStars(key){return S.missions[key]||0;}
 function totalStars(){var n=0,p=S.lvp||{};for(var k in p){if(k.indexOf('L:')===0)continue;n+=p[k].stars||0;}return n;}
-function badgeCount(){var n=SOUNDS.filter(planetDone).length;n+=MIXES.filter(function(m){return window.ZYP.done(mixKey(m[0]+m[1]));}).length;if(window.ZYP.done('zy:boss'))n++;if(window.ZYStroke&&window.ZYStroke.allDone())n++;if(window.ZYRad)n+=window.ZYRad.badges();if(window.ZYMath)n+=window.ZYMath.badges();return n;}
+function badgeCount(){var n=SOUNDS.filter(planetDone).length;n+=MIXES.filter(function(m){return window.ZYP.done(mixKey(m[0]+m[1]));}).length;if(window.ZYP.done('zy:boss'))n++;if(lrnDone())n++;if(window.ZYStroke&&window.ZYStroke.allDone())n++;if(window.ZYRad)n+=window.ZYRad.badges();if(window.ZYMath)n+=window.ZYMath.badges();return n;}
 function hud(){if(window.ZYReward)try{window.ZYReward.hudBank();}catch(e){}document.getElementById('hud-fuel').textContent=S.fuel;document.getElementById('hud-stars').textContent=totalStars();document.getElementById('hud-badges').textContent=badgeCount();}
 function starStr(n,max){max=max||3;var s='';for(var i=0;i<max;i++)s+=i<n?'⭐':'☆';return s;}
 
@@ -166,9 +166,10 @@ function zyChain(){var items=[];
     [p[0],p[1]].forEach(function(s){var pl=PLANET[s];items.push({kind:'planet',s:s,done:planetDone(s),icon:pl.icon,title:s+' '+pl.name,sub:NLV+' 關・完成 '+planetLvDone(s)+' / '+NLV,color:pl.color});});
     var m=mixOf(p[0],p[1]);if(m){var k=m[0]+m[1];items.push({kind:'mix',k:k,m:m,done:window.ZYP.done(mixKey(k)),icon:'🪐',title:m[2],sub:m[0]+' VS '+m[1]+' 混合挑戰・'+runPlain(mixKey(k)),color:m[3]});}});});
   items.push({kind:'boss',done:window.ZYP.done('zy:boss'),icon:'👾',title:'最終測試：聽音寫注音',sub:'20 題・'+runPlain('zy:boss'),color:'linear-gradient(135deg,#2d3436,#6c5ce7)'});
+  if(lrnOn())items.push({kind:'lrn',key:lrnKey(0),done:lrnDone(),icon:'🌀',title:'國三進階：ㄌ ㄖ ㄋ',sub:'加碼挑戰・'+NLVL+' 關・完成 '+lrnLvDone()+' / '+NLVL,color:LCOLOR});
   return items;}
-function zyDone(){return zyChain().filter(function(it){return it.kind!=='boss';}).every(function(it){return it.done;});}
-function zyCount(){var it=zyChain().filter(function(x){return x.kind!=='boss';});return [it.filter(function(x){return x.done;}).length,it.length];}
+function zyDone(){return zyChain().filter(function(it){return it.kind!=='boss'&&it.kind!=='lrn';}).every(function(it){return it.done;});}
+function zyCount(){var it=zyChain().filter(function(x){return x.kind!=='boss'&&x.kind!=='lrn';});return [it.filter(function(x){return x.done;}).length,it.length];}
 function home(){
   hud();
   var items=zyChain();
@@ -178,7 +179,7 @@ function home(){
   html+='<p class="muted center" style="margin-top:16px">🔊 每一題都可以按喇叭聽發音・每個音 '+WORDS[SOUNDS[0]].length+' 個詞（含 📜 三字經、論語、唐詩短句），練完一整輪才會重複・進度只存在這台裝置</p>';
   html+='<button class="btn ghost" id="zy-back">⬅ 回國語星系</button>';
   h(html);
-  window.ZYP.bindMap($app,items,mp.sts,function(it){if(it.kind==='planet')planet(it.s);else if(it.kind==='mix')mixPage(it.k);else bossIntro();});
+  window.ZYP.bindMap($app,items,mp.sts,function(it){if(it.kind==='planet')planet(it.s);else if(it.kind==='mix')mixPage(it.k);else if(it.kind==='lrn')lrnPage();else bossIntro();});
   document.getElementById('zy-back').onclick=chinese;
 }
 // ---------- 太空基地（最上層：國語、數學） ----------
@@ -239,6 +240,58 @@ function mixPage(k){var m=MIXES.filter(function(x){return x[0]+x[1]===k;})[0];va
     '<div class="card center"><div style="font-size:22px">'+window.ZYP.runStr(key,true)+'</div>'+window.ZYP.badgeStr(key)+'<div class="muted">每次 10 題，過關 3 次（題目都不一樣）拿 1 顆星</div></div>'+
     window.ZYP.ruleHTML()+'<button class="btn" id="go">出發 🚀</button><button class="btn ghost" id="back">⬅ 回注音練習</button>';
   h(html);document.getElementById('go').onclick=function(){startMix(m[0],m[1]);};document.getElementById('back').onclick=home;}
+
+// ---------- 🌀 ㄌㄖㄋ 國三進階挑戰（加碼關卡，題庫 data_lrn.js；排在最終測試之後，不影響原有關卡、存檔、解鎖順序） ----------
+var LS=['ㄌ','ㄖ','ㄋ'],NLVL=5,LCOLOR='linear-gradient(135deg,#6c5ce7,#fd79a8)',LTYPES=['listen','pick','fill'];
+EXSHORT['ㄌ']='來';EXSHORT['ㄖ']='日';EXSHORT['ㄋ']='牛';
+var LWORDS={};
+LS.forEach(function(s){
+  LWORDS[s]=((window.ZY_RAW_L||{})[s]||'').trim().split('\n').filter(function(l){return l.trim();}).map(function(line){var p=line.trim().split('|');
+    var w={id:p[0],sound:s,word:p[0],zy:p[1].split(' '),emoji:p[2],t:parseInt(p[3],10),alts:[],aud:p[5],src:'',where:'',line:'',lrn:1};
+    BYID[w.id]=w;return w;});
+  WORDS[s]=LWORDS[s];});
+function lrnOn(){return LS.every(function(s){return LWORDS[s].length>=50;});}
+function lrnKey(i){return 'zy:lrn:'+i;}
+function lrnLvDone(){var n=0;for(var i=0;i<NLVL;i++)if(window.ZYP.done(lrnKey(i)))n++;return n;}
+function lrnDone(){return lrnOn()&&lrnLvDone()===NLVL;}
+function lrnProg(){var seen=0,total=0;LS.forEach(function(s){var p=qProgress('l:'+s,idsOf(s));seen+=p.seen;total+=p.total;});return {seen:seen,total:total};}
+function lrnPage(){
+  var pr=lrnProg();var nw=LS.reduce(function(a,s){return a+LWORDS[s].length;},0);
+  var html='<div class="muted">📖 國語星系 › 🔤 注音符號練習</div><div class="card" style="background:'+LCOLOR+'"><div class="center" style="font-size:54px;font-weight:900;letter-spacing:8px">ㄌ ㄖ ㄋ</div><h2 class="center">🌀 國三進階辨音挑戰</h2><p class="center" style="margin:4px 0">三個音很像，但就是不同！詞語是國中三年級程度的成語和書面語，要仔細聽喔。</p>'+
+    '<button class="speak" id="lx-ㄌ">🔊 ㄌ</button><button class="speak" id="lx-ㄖ">🔊 ㄖ</button><button class="speak" id="lx-ㄋ">🔊 ㄋ</button>'+
+    '<p class="center" style="margin:6px 0 0;font-size:15px">ㄌ：舌尖頂上牙齦，氣從舌頭兩邊出去　ㄖ：舌尖翹起，不要碰到　ㄋ：舌尖頂上牙齦，氣從鼻子出去</p></div>';
+  html+='<div class="card"><b>📦 題庫：已練 '+pr.seen+' / '+pr.total+' 詞（共 '+nw+' 個詞：ㄌ '+LWORDS['ㄌ'].length+'・ㄖ '+LWORDS['ㄖ'].length+'・ㄋ '+LWORDS['ㄋ'].length+'）</b><div class="progress" style="margin-top:6px"><i style="width:'+(pr.seen/pr.total*100)+'%"></i></div><div class="muted">'+NLVL+' 關 × 闖關 3 次 × 10 題 ＝ '+(NLVL*30)+' 個詞，同一關 3 次的詞都不一樣；每次 ㄌ、ㄖ、ㄋ 都會考到。</div></div>';
+  var items=[];for(var i=0;i<NLVL;i++){var k=lrnKey(i);items.push({i:i,key:k,done:window.ZYP.done(k),icon:'',title:'第 '+(i+1)+' 關',sub:'10 題・'+runPlain(k),color:LCOLOR});}
+  var mp=window.ZYP.mapHTML(items);html+=mp.html;
+  html+='<button class="btn ghost" id="back">⬅ 回注音練習</button>';
+  h(html);
+  var BP={'ㄌ':'bpmf_08','ㄖ':'bpmf_18','ㄋ':'bpmf_07'};
+  LS.forEach(function(s){document.getElementById('lx-'+s).onclick=function(){sayKey(BP[s],s);};});
+  window.ZYP.bindMap($app,items,mp.sts,function(it){startLrn(it.i);});
+  document.getElementById('back').onclick=home;
+}
+function makeQL(w,type){
+  var target=w.zy[w.t];var init=unitOf(target,false)||w.sound;var q={w:w,type:type};
+  var others=LS.filter(function(s){return s!==init;});
+  if(type==='listen'){
+    q.prompt='聽一聽，<b>黃色的字</b>的聲母是哪一個？<br><span class="muted">ㄌ、ㄖ、ㄋ 很像，仔細聽！</span>';q.answer=init;q.options=shuffle(LS.slice());q.layout='three';q.isInit=true;
+  }else if(type==='fill'){
+    q.prompt='注音少了聲母，選出來補上！';q.answer=init;q.options=shuffle(LS.slice());q.layout='three';q.isInit=true;
+  }else{
+    q.prompt='哪一個是正確的注音？<br><span class="muted">選項只差在聲母</span>';q.answer=zyStr(w.zy);
+    var opts=[q.answer];others.forEach(function(o){var d=w.zy.slice();d[w.t]=swapInit(target,o);opts.push(zyStr(d));});
+    q.options=shuffle(opts);q.layout='single';
+  }
+  return q;
+}
+function startLrn(i){
+  var lk=lrnKey(i),av=window.ZYP.used(lk),run=window.ZYP.peek(lk).runs||0;var qs=[],sigs=[];
+  LS.forEach(function(s,si){var n=3+(((si+i+run)%3)===0?1:0);var key='l:'+s;
+    pickFresh(key,idsOf(s),n,av).forEach(function(id){qs.push({w:BYID[id],qkey:key});sigs.push(id);});});
+  qs=shuffle(qs).map(function(x,k){var q=makeQL(x.w,LTYPES[(k+i)%3]);q.qkey=x.qkey;return q;});
+  session={kind:'lrn',key:'lrn'+i,lk:lk,mi:i,qs:qs,idx:0,firstTry:0,sigs:sigs,title:'🌀 ㄌㄖㄋ 國三進階 第 '+(i+1)+' 關'};
+  showQ();
+}
 
 // ---------- question building ----------
 function makeQ(w,type){
@@ -314,7 +367,7 @@ function showQ(){
       setTimeout(nextQ,w.src?2200:1100);}
     else{if(b)b.classList.add('bad');$app.querySelectorAll('.opt').forEach(function(x){if(q.options[+x.getAttribute('data-k')]===q.answer)x.classList.add('ok');});
       fb.className='feedback bad';fb.innerHTML=(b?rnd(CHEER):'⏰ 超過 '+tm.sec+' 秒，這題先算「不會」')+'<small>正確答案：<b>'+q.answer+'</b>　'+esc(w.word)+'：'+zyStr(w.zy)+mpNote(q)+'</small>'+classicNote(w);revealMP(q);
-      if(!q.retried){var r=q.type==='mp'?makeMP(w,q.other):makeQ(w,q.type);if(session.kind==='mix'&&r.type!=='mp'&&r.type==='fill'){r.options=shuffle([session.key.charAt(0),session.key.charAt(1)]);r.layout='two';}r.retried=true;r.qkey=q.qkey;session.qs.push(r);}
+      if(!q.retried){var r=q.type==='mp'?makeMP(w,q.other):(session.kind==='lrn'?makeQL(w,q.type):makeQ(w,q.type));if(session.kind==='mix'&&r.type!=='mp'&&r.type==='fill'){r.options=shuffle([session.key.charAt(0),session.key.charAt(1)]);r.layout='two';}r.retried=true;r.qkey=q.qkey;session.qs.push(r);}
       setTimeout(function(){sayWord(w);},300);save();
       document.getElementById('next-wrap').innerHTML='<button class="btn blue" id="again">🔊 再聽一次</button><button class="btn" id="next">下一題 ➡</button>';
       document.getElementById('again').onclick=function(){sayWord(w);};
@@ -328,10 +381,11 @@ function nextQ(){session.idx++;if(session.idx>=session.qs.length)finishSession()
 function finishSession(){
   var base=session.qs.filter(function(q){return !q.retried;}).length;var c=session.firstTry;
   var hadBadge=badgeCount();var sess=session;
-  var title=sess.kind==='mission'?(sess.sound+' '+PLANET[sess.sound].name+' 第 '+(sess.mi+1)+' 關'):(sess.key.charAt(0)+' VS '+sess.key.charAt(1)+' 雙子星');
+  var title=sess.kind==='lrn'?('ㄌㄖㄋ 國三進階 第 '+(sess.mi+1)+' 關'):sess.kind==='mission'?(sess.sound+' '+PLANET[sess.sound].name+' 第 '+(sess.mi+1)+' 關'):(sess.key.charAt(0)+' VS '+sess.key.charAt(1)+' 雙子星');
   var html='<div class="big-result">'+(c===base?'🏆':c>=window.ZYP.passNeed(base)?'🌟':'🚀')+'</div><h1>'+(c===base?'全部答對，太神了！':c>=window.ZYP.passNeed(base)?'過關！':'完成練習，再挑戰一次會更好！')+'</h1>'+
    '<p class="sub" style="font-size:22px">第一次就答對 '+c+' / '+base+' 題</p><div id="runres"></div>';
   if(sess.kind==='mission'){var pr=qProgress('p:'+sess.sound,idsOf(sess.sound));html+='<p class="center muted">本輪已練 '+pr.seen+' / '+pr.total+' 詞，下一次會出新的詞</p>';}
+  if(sess.kind==='lrn'){var lp=lrnProg();html+='<p class="center muted">本輪已練 '+lp.seen+' / '+lp.total+' 詞，下一次會出新的詞</p>';}
   html+='<div id="res-btns"></div>';
   h(html);
   var res=window.ZYP.clear(sess.lk,{first:c,base:base,perfect:c===base,used:sess.sigs,title:title,src:'注音',into:document.getElementById('runres')});
@@ -339,13 +393,13 @@ function finishSession(){
   save();hud();var newBadge=badgeCount()>hadBadge;
   if(newBadge)document.getElementById('runres').insertAdjacentHTML('beforeend','<div class="card center" style="font-size:22px">🏅 獲得新徽章！</div>');
   sayKey(res.ok?'p_done_good':'p_done_try',res.ok?'任務完成，好棒':'完成練習，加油');
-  var bh='';var nextLv=sess.kind==='mission'&&res.got&&sess.mi<NLV-1;
+  var bh='';var nextLv=((sess.kind==='mission'&&sess.mi<NLV-1)||(sess.kind==='lrn'&&sess.mi<NLVL-1))&&res.got;
   if(nextLv)bh+='<button class="btn green" id="nextlv">下一關：第 '+(sess.mi+2)+' 關 ➡</button>';
-  bh+='<button class="btn" id="again">'+(res.got?'🔁 再闖一輪（換新題）':'🚀 再闖一次（換新題）')+'</button><button class="btn blue" id="back">⬅ '+(sess.kind==='mission'?'回行星':'回注音練習')+'</button>';
+  bh+='<button class="btn" id="again">'+(res.got?'🔁 再闖一輪（換新題）':'🚀 再闖一次（換新題）')+'</button><button class="btn blue" id="back">⬅ '+(sess.kind==='mission'?'回行星':sess.kind==='lrn'?'回挑戰地圖':'回注音練習')+'</button>';
   document.getElementById('res-btns').innerHTML=bh;
-  if(nextLv)document.getElementById('nextlv').onclick=function(){startMission(sess.sound,sess.mi+1);};
-  document.getElementById('again').onclick=function(){if(sess.kind==='mission')startMission(sess.sound,sess.mi);else startMix(sess.key.charAt(0),sess.key.charAt(1));};
-  document.getElementById('back').onclick=function(){if(sess.kind==='mission')planet(sess.sound);else home();};
+  if(nextLv)document.getElementById('nextlv').onclick=function(){if(sess.kind==='lrn')startLrn(sess.mi+1);else startMission(sess.sound,sess.mi+1);};
+  document.getElementById('again').onclick=function(){if(sess.kind==='lrn')startLrn(sess.mi);else if(sess.kind==='mission')startMission(sess.sound,sess.mi);else startMix(sess.key.charAt(0),sess.key.charAt(1));};
+  document.getElementById('back').onclick=function(){if(sess.kind==='mission')planet(sess.sound);else if(sess.kind==='lrn')lrnPage();else home();};
 }
 
 // ---------- boss test ----------
@@ -496,7 +550,7 @@ document.getElementById('btn-home').onclick=base;
 document.getElementById('btn-parent').onclick=parents;
 if(document.getElementById('hud-bank-btn'))document.getElementById('hud-bank-btn').onclick=function(){if(window.ZYReward)window.ZYReward.bank();};
 // expose for tests
-window.ZY={planet:planet,startMission:startMission,startMix:startMix,mixPage:mixPage,bossIntro:bossIntro,startBoss:startBoss,zyChain:zyChain,home:home,base:base,chinese:chinese,parents:parents,gradeWord:gradeWord,FINS:FINS,MINPAIRS:MINPAIRS,unitOf:unitOf,swapUnit:swapUnit,bossScope:bossScope,pickBossWords:pickBossWords,splitInput:splitInput,ALL:ALL,WORDS:WORDS,BYID:BYID,makeQ:makeQ,state:function(){return S;},qPeek:qPeek,qProgress:qProgress,audioStats:audioStats,
+window.ZY={lrnPage:lrnPage,startLrn:startLrn,planet:planet,startMission:startMission,startMix:startMix,mixPage:mixPage,bossIntro:bossIntro,startBoss:startBoss,zyChain:zyChain,home:home,base:base,chinese:chinese,parents:parents,gradeWord:gradeWord,FINS:FINS,MINPAIRS:MINPAIRS,unitOf:unitOf,swapUnit:swapUnit,bossScope:bossScope,pickBossWords:pickBossWords,splitInput:splitInput,ALL:ALL,WORDS:WORDS,BYID:BYID,makeQ:makeQ,state:function(){return S;},qPeek:qPeek,qProgress:qProgress,audioStats:audioStats,
   get session(){return session;},get boss(){return boss;}};
 if(window.ZYStroke)window.ZYStroke.init({S:function(){return S;},save:save,h:h,home:chinese,hud:hud,playAudio:playAudio,toast:toast,esc:esc,starStr:starStr});
 var API2={S:function(){return S;},save:save,h:h,hud:hud,playAudio:playAudio,toast:toast,esc:esc,starStr:starStr};
