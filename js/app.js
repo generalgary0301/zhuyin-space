@@ -197,13 +197,13 @@ function base(){
   document.getElementById('go-play').onclick=goPlay;
   if(window.ZYReward)window.ZYReward.bindHome();
 }
-// 🎮 互動區入口（/play/）：要先輸入爸爸模式密碼（預設 1205）；這次瀏覽 30 分鐘內可進出，重新整理後要重輸。原站其他區域不需密碼。
+// 🎮 互動區入口（/play/）：要先輸入爸爸模式密碼（預設 0810）；這次瀏覽 30 分鐘內可進出，重新整理後要重輸。原站其他區域不需密碼。
 var PGK='zyPlayGate',PGIDLE=30*60*1000;
 try{var nav0=performance.getEntriesByType('navigation')[0];if(nav0&&nav0.type==='reload')sessionStorage.removeItem(PGK);}catch(e){}
 function goPlay(){var t=0;try{t=+sessionStorage.getItem(PGK)||0;}catch(e){}
   if(t&&Date.now()-t<PGIDLE){location.href='play/';return;}
   window.ZYReward._pin('進入 🎮 互動區',function(){try{sessionStorage.setItem(PGK,String(Date.now()));}catch(e){}location.href='play/';},null,
-    {sub:'請爸爸輸入密碼',check:function(v){var R=window.ZYReward.R?window.ZYReward.R():{};return v===(R.dadPin||'1205');},force:true});}
+    {sub:'請爸爸輸入密碼',check:function(v){var R=window.ZYReward.R?window.ZYReward.R():{};return v===(R.dadPin||'0810');},force:true});}
 function strokeCount(){var Z=window.ZYStroke;if(!Z)return [0,0];return [Z.order.filter(function(c){return Z.symDone(c);}).length,Z.order.length];}
 function chinese(){
   hud();

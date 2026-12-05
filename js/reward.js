@@ -12,7 +12,8 @@ function today(d){d=d?new Date(d):new Date();return d.getFullYear()+'-'+('0'+(d.
 function R(){var s=S();var r=s.reward;if(!r)r=s.reward={};
   if(r.bal===undefined)r.bal=0;if(r.earned===undefined)r.earned=0;if(!r.pin)r.pin='0000';if(r.pinChanged===undefined)r.pinChanged=false;
   if(!r.cost)r.cost=5;if(!r.min)r.min=15;if(!r.cap)r.cap=2;r.hist=r.hist||[];r.log=r.log||[];r.day=r.day||{};
-  if(!r.dadPin)r.dadPin='1205';
+  if(!r.dadPin)r.dadPin='0810';
+  if(!r.dad0810){if(r.dadPin==='1205')r.dadPin='0810';r.dad0810=1;} // t73u：爸爸把互動區密碼改為 0810（已自訂其他密碼者保留）
   if(!r.pin1205){if(!r.pinChanged&&r.pin==='0000'){r.pin='1205';r.pinChanged=true;}r.pin1205=1;} // t48u：預設家長密碼改為爸爸指定的密碼（已自訂者保留）
   if(!r.alts)r.alts=[{id:'a1',emoji:'🎲',name:'跟爸爸玩桌遊',cost:5},{id:'a2',emoji:'📖',name:'多聽一個睡前故事',cost:5},{id:'a3',emoji:'🍽️',name:'週末選晚餐',cost:5}];
   if(!r.reset9){if(!((+r.bal||0)>0||(+r.earned||0)>0||(r.log&&r.log.length)||(r.hist&&r.hist.length))){r.bal=0;r.earned=0;r.log=[];r.day={};}r.reset9=new Date().toISOString();try{API.save();}catch(e){}} // 僅在存摺本身是空的時歸零，避免把雲端同步來的星星清掉

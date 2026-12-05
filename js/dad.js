@@ -8,7 +8,7 @@ var API=null,ON=false,last=Date.now(),IDLE=30*60000,iv=null;
 function $(id){return document.getElementById(id);}
 function on(){return ON;}
 function R(){return window.ZYReward.R();}
-function pinOf(){var r=R();return r.dadPin||'1205';}
+function pinOf(){var r=R();return r.dadPin||'0810';}
 function topBtn(){var b=$('btn-dad');if(!b)return;
   b.innerHTML=ON?'<span>👦</span><small>小孩</small>':'<span>🔑</span><small>爸爸</small>';
   b.setAttribute('aria-label',ON?'回到小孩模式':'爸爸測試模式');b.classList.toggle('on',ON);}
