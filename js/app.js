@@ -142,7 +142,7 @@ var CHEER=['沒關係，再聽一次 💪','差一點點！加油 🌈','太空�
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 function missionStars(key){return S.missions[key]||0;}
 function totalStars(){var n=0,p=S.lvp||{};for(var k in p){if(k.indexOf('L:')===0)continue;n+=p[k].stars||0;}return n;}
-function badgeCount(){var n=SOUNDS.filter(planetDone).length;n+=MIXES.filter(function(m){return window.ZYP.done(mixKey(m[0]+m[1]));}).length;if(window.ZYP.done('zy:boss'))n++;if(lrnDone())n++;if(window.ZYStroke&&window.ZYStroke.allDone())n++;if(window.ZYRad)n+=window.ZYRad.badges();if(window.ZYMath)n+=window.ZYMath.badges();if(window.ZYMul)n+=window.ZYMul.badges();return n;}
+function badgeCount(){var n=SOUNDS.filter(planetDone).length;n+=MIXES.filter(function(m){return window.ZYP.done(mixKey(m[0]+m[1]));}).length;if(window.ZYP.done('zy:boss'))n++;if(lrnDone())n++;if(window.ZYStroke&&window.ZYStroke.allDone())n++;if(window.ZYRad)n+=window.ZYRad.badges();if(window.ZYMath)n+=window.ZYMath.badges();if(window.ZYMul)n+=window.ZYMul.badges();if(window.ZYAdv)n+=window.ZYAdv.badges();return n;}
 function hud(){if(window.ZYReward)try{window.ZYReward.hudBank();}catch(e){}document.getElementById('hud-fuel').textContent=S.fuel;document.getElementById('hud-stars').textContent=totalStars();document.getElementById('hud-badges').textContent=badgeCount();}
 function starStr(n,max){max=max||3;var s='';for(var i=0;i<max;i++)s+=i<n?'⭐':'☆';return s;}
 
@@ -176,10 +176,12 @@ function home(){
   var html='<div class="muted">🏠 太空基地 › 📖 國語星系</div><div class="ship">🔤</div><h1>注音符號練習</h1><p class="sub">由下往上，一關一關飛上去！</p>';
   html+=window.ZYP.ruleHTML();
   var mp=window.ZYP.mapHTML(items);html+=mp.html;
+  if(window.ZYAdv)html+=window.ZYAdv.zyEntry();
   html+='<p class="muted center" style="margin-top:16px">🔊 每一題都可以按喇叭聽發音・每個音 '+WORDS[SOUNDS[0]].length+' 個詞（含 📜 三字經、論語、唐詩短句），練完一整輪才會重複・進度只存在這台裝置</p>';
   html+='<button class="btn ghost" id="zy-back">⬅ 回國語星系</button>';
   h(html);
   window.ZYP.bindMap($app,items,mp.sts,function(it){if(it.kind==='planet')planet(it.s);else if(it.kind==='mix')mixPage(it.k);else if(it.kind==='lrn')lrnPage();else bossIntro();});
+  if(window.ZYAdv)window.ZYAdv.bindEntries(home);
   document.getElementById('zy-back').onclick=chinese;
 }
 // ---------- 太空基地（最上層：國語、數學） ----------
@@ -216,9 +218,11 @@ function chinese(){
     {key:'rad',done:rc[1]>0&&rc[0]>=rc[1],icon:'📚',title:'部首星系',sub:'第 3 站・'+(window.ZY_RAD?window.ZY_RAD.rads.length:0)+' 個常用部首・完成 '+rc[0]+' / '+rc[1],color:'linear-gradient(135deg,#1dd1a1,#10ac84)'}];
   var html='<div class="muted">🏠 太空基地</div><div class="ship">📖</div><h1>國語星系</h1><p class="sub">先練筆順，再練注音，最後學部首！由下往上解鎖</p>';
   var mp=window.ZYP.mapHTML(items,{cls:'zones'});html+=mp.html;
+  if(window.ZYAdv)html+=window.ZYAdv.zoneEntry();
   html+='<button class="btn ghost" id="back">⬅ 回太空基地</button>';
   h(html);
   window.ZYP.bindMap($app,items,mp.sts,function(it){if(it.key==='stroke')window.ZYStroke.open();else if(it.key==='zy')home();else window.ZYRad.open();});
+  if(window.ZYAdv)window.ZYAdv.bindEntries(chinese);
   document.getElementById('back').onclick=base;
 }
 
@@ -529,6 +533,7 @@ function parents(){
   if(window.ZYRad)html+=window.ZYRad.parentsCard();
   if(window.ZYMath)html+=window.ZYMath.parentsCard();
   if(window.ZYMul)html+=window.ZYMul.parentsCard();
+  if(window.ZYAdv)html+=window.ZYAdv.parentsCard();
   html+='<button class="btn ghost" id="reset" style="color:#ff9aa8">🗑️ 清除所有進度</button><button class="btn" id="back">⬅ 回太空基地</button>';
   h(html);
   var r=document.getElementById('set-rate');r.value=String(S.settings.speed||1);
@@ -545,6 +550,7 @@ function parents(){
   if(window.ZYRad)window.ZYRad.bindParents();
   if(window.ZYMath)window.ZYMath.bindParents();
   if(window.ZYMul)window.ZYMul.bindParents();
+  if(window.ZYAdv)window.ZYAdv.bindParents();
   if(window.ZYReward)window.ZYReward.bindParents();
   window.ZYP.bindDevice(parents);
   document.getElementById('reset').onclick=function(){if(confirm('確定要清除所有星星、徽章和紀錄嗎？')){localStorage.removeItem(KEY);load();hud();parents();}};
@@ -563,6 +569,7 @@ window.ZYP.init(API2);
 if(window.ZYRad)window.ZYRad.init(Object.assign({back:chinese},API2));
 if(window.ZYMath)window.ZYMath.init(Object.assign({back:base},API2));
 if(window.ZYMul)window.ZYMul.init(Object.assign({back:base},API2));
+if(window.ZYAdv)window.ZYAdv.init(Object.assign({back:chinese},API2));
 if(window.ZYReward)window.ZYReward.init(Object.assign({base:base},API2));
 if(window.ZYDad)window.ZYDad.init(Object.assign({base:base},API2));
 base();

@@ -32,9 +32,11 @@ function hub(){API.hud();var x=R();
     return {g:g.id,done:groupDone(g.id),icon:'<b class="zs-mapch">'+rs.slice(0,2).map(function(r){return esc(r.form);}).join('')+'</b>',title:esc(g.name),sub:esc(g.desc)+'・部首 '+nd+'/'+rs.length+(window.ZYP.done(gk(g.id))?'・挑戰 ✅':''),color:g.color};});
   items.push({test:1,done:window.ZYP.done('rad:test'),icon:'🏆',title:'部首大考驗',sub:'全部部首抽 20 題・'+runPlain('rad:test'),color:'linear-gradient(135deg,#2d3436,#6c5ce7)'});
   var mp=window.ZYP.mapHTML(items);html+=mp.html;
+  if(window.ZYAdv)html+=window.ZYAdv.radEntry();
   html+='<button class="btn ghost" id="back">⬅ 回國語星系</button>';
   API.h(html);
   window.ZYP.bindMap(document,items,mp.sts,function(it){if(it.test)startQuiz(D.rads,20,'🏆 部首大考驗','test',hub);else group(it.g);});
+  if(window.ZYAdv)window.ZYAdv.bindEntries(hub);
   $('back').onclick=API.back;}
 function group(g){var G=grp(g);var x=R();var rs=radsOf(g);
   var html='<div class="muted">📚 部首星系</div><div class="card" style="background:'+G.color+'"><h2 class="center">'+esc(G.name)+'</h2><p class="center" style="margin:0">'+esc(G.desc)+'</p></div>';
