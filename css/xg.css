@@ -1,0 +1,137 @@
+/* 🏛️ 象形文字演進館（js/xg.js）— 原站與 /play/ 共用 */
+.xg-svg{width:100%;height:100%;display:block;fill:currentColor;color:inherit}
+.xg-emo{font-size:150px;line-height:1;display:block;text-align:center}
+.xg-kai{font-family:"BiauKai","Kaiti TC","STKaiti","DFKai-SB","標楷體","TW-Kai",serif;font-size:190px;line-height:1;font-weight:400;display:block;text-align:center}
+.xg-kai.sm{font-size:64px;display:inline-block}
+.xg-rv{font-size:120px;line-height:1;font-weight:700;color:#ffd43b;display:inline-block}
+.xg-rv.sm{font-size:44px;color:#e8590c;vertical-align:middle}
+.xg-rv.qrv{font-size:76px;color:#ffd43b}
+/* 精選影片卡 */
+.xg-feature{width:100%;border:none;border-radius:24px;padding:16px 14px 14px;margin:6px 0 12px;background:radial-gradient(circle at 20% 0%,#3b2f7a,#14123a 70%);color:#fff;font-family:inherit;box-shadow:0 6px 0 #0b0a24,0 0 0 3px #ffd43b inset;cursor:pointer;text-align:center}
+.xg-fglyphs{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe8a3}
+.xg-fglyphs>*{width:78px;height:78px}
+.xg-fglyphs .xg-emo{font-size:0}
+.xg-fglyphs .xg-kai{font-size:72px;color:#fff;width:auto}
+.xg-fglyphs i{font-style:normal;font-size:24px;width:auto;height:auto;color:#ffd43b}
+.xg-ftitle{font-size:24px;font-weight:900;margin-top:8px}
+.xg-fsub{font-size:15px;opacity:.85;margin-top:4px;line-height:1.4}
+.xg-fplay{display:inline-block;margin-top:10px;background:#ffd43b;color:#3b2f00;border-radius:999px;padding:6px 22px;font-weight:900;font-size:20px;box-shadow:0 4px 0 #c99a2e}
+.xg-shootcta .btn{font-size:20px}
+.xg-tier{padding:0;overflow:hidden}
+.xg-thead{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:8px 14px;font-size:20px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.xg-thead span{font-size:15px;opacity:.9}
+.xg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:10px}
+.xg-cell{border:none;border-radius:16px;background:#fff8e6;color:#3b2a10;padding:6px 4px 8px;font-family:inherit;box-shadow:0 3px 0 #e2c98f;cursor:pointer;position:relative}
+.xg-cell.seen::after{content:'✅';position:absolute;top:2px;right:4px;font-size:13px}
+.xg-cg{width:58px;height:58px;margin:0 auto;color:#7a4b12}
+.xg-cell b{display:block;font-size:26px;line-height:1.1}
+.xg-cell small{font-size:13px;color:#8a6d3b}
+.xg-cell:active{transform:translateY(2px);box-shadow:none}
+.xg-why li{font-size:15px}
+.xg-src{font-size:12px;line-height:1.5}
+/* 劇場 */
+.xg-theater{background:#0b0a24;border-radius:22px;padding:10px;margin:6px 0 12px;box-shadow:0 6px 0 #05040f}
+.xg-screen{position:relative;height:min(46vh,380px);min-height:270px;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2b2466,#110f33 70%);color:#ffe8a3}
+.xg-title{position:absolute;top:8px;left:12px;right:12px;color:#fff;font-size:20px;z-index:3;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.xg-title b{font-size:26px;color:#ffd43b}
+.xg-title small{font-size:14px;opacity:.75;margin-left:6px}
+.xg-badge{position:absolute;top:10px;right:12px;background:#ffd43b;color:#3b2f00;border-radius:999px;padding:2px 12px;font-weight:900;font-size:16px;z-index:3}
+.xg-badge:empty{display:none}
+.xg-stage{position:absolute;left:0;right:0;top:40px;bottom:64px}
+.xg-cap{position:absolute;left:10px;right:10px;bottom:8px;min-height:48px;background:rgba(0,0,0,.45);color:#fff;border-radius:12px;padding:6px 12px;font-size:19px;line-height:1.35;display:flex;align-items:center;justify-content:center;text-align:center;z-index:3}
+.xg-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .8s ease,transform .8s ease}
+.xg-layer.in{opacity:0;transform:translateX(60px) scale(.8)}
+.xg-layer.inr{opacity:0;transform:translateX(-60px) scale(.8)}
+.xg-layer.out{opacity:0;transform:translateX(-80px) scale(.7)}
+.xg-layer.outr{opacity:0;transform:translateX(80px) scale(.7)}
+.xg-gwrap{position:relative;width:min(62vw,240px);height:min(62vw,240px);max-height:100%;display:flex;align-items:center;justify-content:center}
+.xg-gwrap .xg-svg.main{width:100%;height:100%}
+.xg-gwrap .xg-kai.main{font-size:min(50vw,200px);color:#fff}
+.xg-gwrap .xg-emo.main{font-size:min(40vw,170px)}
+.xg-layer.cur .k-jia .xg-svg,.xg-layer.cur .k-jin .xg-svg,.xg-layer.cur .k-zhuan>.xg-svg{animation:xg-wipe 1.2s ease-out both}
+.xg-layer.cur .k-kai .xg-kai{animation:xg-pop .9s ease-out both}
+@keyframes xg-wipe{from{clip-path:inset(0 0 100% 0);opacity:.2;transform:scale(.92)}to{clip-path:inset(0 0 0 0);opacity:1;transform:scale(1)}}
+@keyframes xg-pop{0%{opacity:0;transform:scale(.4) rotate(-8deg)}70%{opacity:1;transform:scale(1.08)}100%{transform:scale(1)}}
+.mu-draw .xg-draw{stroke-dasharray:100;stroke-dashoffset:100;animation:xg-dash 2s ease-in-out .2s forwards}
+.mu-draw.cur .k-jia .xg-svg{animation:none}
+@keyframes xg-dash{to{stroke-dashoffset:0}}
+.mu-rot .xg-rot,.mu-rot .xg-after{position:absolute;inset:0}
+.mu-rot .xg-rot{animation:xg-rot 2.4s ease-in-out forwards}
+.mu-rot .xg-after{opacity:0;animation:xg-fade .9s ease 2.1s forwards}
+.mu-rot .xg-after .xg-svg{animation:none!important}
+@keyframes xg-rot{0%{transform:rotate(0)}55%{transform:rotate(90deg) scale(.9);opacity:1}100%{transform:rotate(90deg) scale(.9);opacity:0}}
+@keyframes xg-fade{to{opacity:1}}
+.xg-introcard{text-align:center;color:#fff}
+.xg-iglyphs{display:flex;align-items:center;justify-content:center;gap:10px;color:#ffe8a3}
+.xg-iglyphs>*{width:min(22vw,110px);height:min(22vw,110px)}
+.xg-iglyphs .xg-emo{font-size:min(18vw,90px)}
+.xg-iglyphs .xg-kai{font-size:min(20vw,100px);color:#fff}
+.xg-iglyphs i{font-style:normal;width:auto;height:auto;font-size:28px;color:#ffd43b}
+.xg-introcard p{font-size:20px;margin:10px 0 0}
+.xg-bu{text-align:center;color:#fff}
+.xg-buhead{display:flex;align-items:center;justify-content:center;gap:12px}
+.xg-buhead .xg-kai.sm{font-size:90px}
+.xg-buhead i{font-style:normal;font-size:30px;color:#ffd43b}
+.xg-buhead small{font-size:18px;opacity:.85}
+.xg-bufam{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.xg-bufam span{font-size:54px;background:rgba(255,255,255,.12);border-radius:16px;padding:4px 14px;opacity:0;animation:xg-pop .6s ease-out forwards}
+.xg-prog{height:8px;background:#2a2760;border-radius:6px;margin:10px 4px 8px;overflow:hidden}
+.xg-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd43b,#ff922b);transition:width .5s}
+.xg-ctl{display:flex;justify-content:center;gap:12px}
+.xg-b{border:none;border-radius:50%;width:56px;height:56px;font-size:24px;background:#3b3780;color:#fff;box-shadow:0 4px 0 #1d1a4d;cursor:pointer}
+.xg-b.big{width:70px;height:70px;font-size:30px;background:#ffd43b;color:#3b2f00;box-shadow:0 4px 0 #c99a2e}
+.xg-b:active{transform:translateY(3px);box-shadow:none}
+.xg-range{width:calc(100% - 16px);margin:10px 8px 4px;accent-color:#ffd43b;height:30px}
+.xg-tl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:2px 4px 4px}
+.xg-tlb{border:none;border-radius:999px;padding:6px 12px;font-size:16px;font-family:inherit;background:#2a2760;color:#cfc9ff;cursor:pointer}
+.xg-tlb.done{background:#3b3780;color:#fff}
+.xg-tlb.on{background:#ffd43b;color:#3b2f00;font-weight:900}
+.xg-info .xg-ihead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.xg-big{font-size:64px;font-weight:900;line-height:1}
+.xg-zy{font-size:28px;color:#e8590c;font-weight:700}
+.xg-say{flex:1;min-width:180px;font-size:18px!important}
+.xg-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.xg-tags span{background:#fff3bf;color:#5c3d00;border-radius:10px;padding:3px 10px;font-size:14px;line-height:1.4}
+.xg-chain{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.xg-ch{text-align:center}
+.xg-chg{width:70px;height:70px;color:#7a4b12;display:flex;align-items:center;justify-content:center;background:#fff8e6;border-radius:14px}
+.xg-chg .xg-emo{font-size:48px}
+.xg-chg .xg-kai{font-size:56px;color:#3b2a10}
+.xg-ch small{font-size:12px;color:#8a6d3b}
+.xg-arr{font-style:normal;color:#e8590c;font-size:18px}
+.xg-chain.small .xg-chg{width:52px;height:52px}
+.xg-chain.small .xg-chg .xg-emo{font-size:36px}
+.xg-chain.small .xg-chg .xg-kai{font-size:42px}
+.xg-rvline{font-size:20px;margin:0 0 6px}
+.xg-famgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.xg-famb{border:none;border-radius:16px;padding:8px 4px;background:#e7f5ff;color:#0b3d75;font-family:inherit;box-shadow:0 3px 0 #a5d8ff;cursor:pointer}
+.xg-famb.on{background:#ffd43b;box-shadow:0 3px 0 #c99a2e;color:#3b2f00}
+.xg-famb b{display:block;font-size:40px;line-height:1.1}
+.xg-famb .zy{display:block;font-size:14px;font-style:normal;color:#e8590c}
+.xg-famb span{display:block;font-size:18px;font-weight:700;margin-top:2px}
+.xg-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.xg-nav .btn[disabled]{opacity:.4}
+.btn.pulse{animation:xg-pulse 1s ease-in-out infinite}
+@keyframes xg-pulse{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(255,212,59,.5)}}
+.xg-entry .orb .xg-svg{width:44px;height:44px;margin:0 auto;color:#fff}
+.mu-lv.xg-hint{box-shadow:0 0 0 4px #ffd43b}
+/* 射擊 */
+.xg-qbar{align-items:center}
+.xg-q{flex:1;display:flex;align-items:center;gap:10px;min-height:84px}
+.xg-qg{width:84px;height:84px;flex:0 0 84px;background:#fff8e6;border-radius:16px;color:#7a4b12;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box}
+.xg-qg .xg-rv.qrv{color:#e8590c}
+.xg-qt{font-size:18px;line-height:1.35;text-align:left;color:#fff}
+.xg-qt b{color:#ffd43b}
+.xg-qt small{display:block;font-size:15px;opacity:.9;margin-top:2px}
+.xg-t span{font-size:44px!important;font-family:"BiauKai","Kaiti TC","STKaiti","DFKai-SB","標楷體",serif;font-weight:700!important}
+.xg-ok .xg-chain{margin-bottom:4px}
+.xg-ok .xg-chg{background:rgba(255,248,230,.95)}
+.xg-hbox .xg-chain{margin:6px 0}
+.xg-mini{font-weight:900;color:#e8590c;margin-top:4px}
+.xg-tip{margin:4px 0;font-size:17px}
+.xg-wl{display:flex;align-items:center;gap:8px}
+.xg-wl .xg-svg{width:36px;height:36px;color:#7a4b12}
+.xg-test{display:flex;flex-wrap:wrap;gap:6px}
+.xg-test .mini{font-size:18px;padding:6px 12px}
+@media (max-width:520px){.xg-qt{font-size:15px}.xg-q{min-height:70px}.xg-qg{width:70px;height:70px;flex-basis:70px}.xg-cap{font-size:16px}}
+@media (orientation:landscape) and (max-height:820px){.xg-screen{height:min(52vh,360px)}}
