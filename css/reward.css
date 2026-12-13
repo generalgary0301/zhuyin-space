@@ -75,6 +75,8 @@ body.th-open{overflow:hidden}
 .th-block{position:absolute;z-index:2;background:transparent}
 .th-block.tl{top:0;left:0;width:72%;height:64px}
 .th-block.br{bottom:0;right:0;width:130px;height:54px}
+.th-time.ad{background:rgba(16,120,84,.94);color:#fff;font-size:20px;white-space:nowrap}
+.th-time.pause{font-size:20px;white-space:nowrap}
 .th-time.warn{background:#e74c3c;color:#fff;animation:rwShake .6s infinite}
 .th-msg{position:absolute;bottom:14px;left:0;right:0;text-align:center;z-index:3;color:#fff;font-size:17px;pointer-events:none;text-shadow:0 1px 3px #000}
 .th-listbox{position:absolute;top:56px;right:0;bottom:0;width:min(360px,100%);background:#151b4d;z-index:5;overflow:auto;padding:8px;box-sizing:border-box}

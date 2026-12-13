@@ -160,7 +160,6 @@ function ticket(no){var h=findH(no);if(!h)return bank();var r=R();var tm=r.timer
 function remain(t){return t.endAt?Math.max(0,t.endAt-Date.now()):t.remain;}
 function mmss(ms){var s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
 function pauseTimer(){var t=R().timer;if(t&&t.endAt){t.remain=Math.max(0,t.endAt-Date.now());t.endAt=null;API.save();}}
-function resumeTimer(){var t=R().timer;if(t&&!t.endAt){t.endAt=Date.now()+t.remain;t.used=true;API.save();}}
 
 // ---------- 📺 放映室（YouTube IFrame Player API，計時器控制播放） ----------
 var player=null,ytReady=false,ytWait=[],TH=null;
@@ -171,7 +170,7 @@ function theater(no){var r=V();var t=r.timer;if(!t||t.hid!==no)return ticket(no)
   var vids=goodVids();
   var d=document.createElement('div');d.id='rw-th';d.className='rw-th';
   d.innerHTML='<div class="th-bar"><button class="th-btn" id="th-close">⏸ 休息一下</button><div class="th-title" id="th-title">哆啦A夢放映室</div><button class="th-btn" id="th-list">📋 選集</button><button class="th-btn" id="th-next">⏭</button><button class="th-btn" id="th-fs">⛶</button></div>'+
-    '<div class="th-stage"><div id="th-player"></div><div class="th-block tl"></div><div class="th-block br"></div><div class="th-time" id="th-time">⏱️ '+mmss(remain(t))+'</div><div class="th-msg" id="th-msg">載入中…</div></div><div class="th-listbox" id="th-listbox" hidden></div>';
+    '<div class="th-stage"><div id="th-player"></div><div class="th-block tl"></div><div class="th-block br"></div><div class="th-time pause" id="th-time">⏸️ 暫停中 '+mmss(remain(t))+'</div><div class="th-msg" id="th-msg">載入中…</div></div><div class="th-listbox" id="th-listbox" hidden></div>';
   document.body.appendChild(d);document.body.classList.add('th-open');TH={no:no,errs:0};
   if(!vids.length){$('th-msg').textContent='影片清單是空的，請爸媽到家長專區加入影片';}
   $('th-close').onclick=closeTheater;
@@ -186,19 +185,64 @@ function theater(no){var r=V();var t=r.timer;if(!t||t.hid!==no)return ticket(no)
     var cur=curVid();
     player=new YT.Player('th-player',{width:'100%',height:'100%',videoId:cur.id,host:'https://www.youtube.com',
       playerVars:{playsinline:1,rel:0,fs:0,modestbranding:1,iv_load_policy:3,hl:'zh-TW',start:Math.floor(V().vpos.t||0),autoplay:1,origin:location.protocol==='file:'?undefined:location.origin},
-      events:{onReady:function(e){$('th-msg').textContent='';setTitle();try{e.target.playVideo();}catch(x){}resumeTimer();tick();},
-        onStateChange:function(e){if(e.data===1){$('th-msg').textContent='';TH.errs=0;resumeTimer();}if(e.data===0){var r=V();r.vpos={i:r.vpos.i+1,t:0};API.save();playCur();}},
+      events:{onReady:function(e){$('th-msg').textContent='';setTitle();try{e.target.playVideo();}catch(x){}var t0=R().timer;if(t0)t0.used=true;startWatch();},
+        onStateChange:function(e){if(e.data===1){$('th-msg').textContent='';TH.errs=0;}if(e.data===0){var r=V();r.vpos={i:r.vpos.i+1,t:0};API.save();playCur();}},
         onError:function(e){var c=curVid();var r=V();r.vbad[c.id]=e.data;API.save();TH.errs++;
           $('th-msg').textContent='這一集不能在這裡播放（代碼 '+e.data+'），自動換下一集…';
           if(TH.errs>Math.max(3,goodVids().length+1)){$('th-msg').textContent='影片都不能播放，請爸媽到家長專區檢查影片清單';return;}
           setTimeout(function(){var r=V();if(r.vpos.i>=goodVids().length)r.vpos.i=0;r.vpos.t=0;API.save();playCur();},1500);}}});});}
+
+// ---------- ⏱️ 放映室計時：只扣「正片真的在播」的時間 ----------
+// YouTube 廣告、緩衝、暫停都不扣。每 500ms 檢查一次：
+//  ① getPlayerState()===1（播放中）② 不是廣告（影片 ID 不符／片長突然變很短）③ getCurrentTime() 真的有往前走
+// 快轉拖曳：本次最多只扣實際經過的時間（Math.min(dt*1000, 真實經過時間+250ms)）。
+var WATCH_MS=500,LOCAL_SAVE_MS=5000;
+function saveLocal(){if(DAD())return;try{localStorage.setItem('zhuyinSpace.v1',JSON.stringify(API.S()));}catch(e){}} // 只寫本機，不觸發雲端同步
+function probe(){if(!player||typeof player.getPlayerState!=='function')return null;
+  var o={st:-1,ct:0,dur:0,vid:'',cur:curVid().id,isAd:false};
+  try{o.st=player.getPlayerState();o.ct=+player.getCurrentTime()||0;o.dur=+player.getDuration()||0;
+    var vd=player.getVideoData&&player.getVideoData();if(vd&&vd.video_id)o.vid=String(vd.video_id);}catch(e){return null;}
+  var idBad=!!(o.vid&&o.vid!==o.cur);
+  var md=TH&&TH.vid===o.cur?TH.mainDur:0;
+  var durBad=!idBad&&md>0&&o.dur>0&&o.dur<md*0.5&&o.dur<90;
+  o.isAd=idBad||durBad;
+  if(!o.isAd&&o.vid===o.cur&&o.dur>60&&TH&&TH.vid===o.cur)TH.mainDur=o.dur;
+  return o;}
+function paintTime(kind,ms){var tt=$('th-time');if(!tt)return;
+  tt.textContent=(kind==='play'?'⏱️ ':kind==='ad'?'⏸️ 廣告暫停計時 ':'⏸️ 暫停中 ')+mmss(ms);
+  tt.classList.toggle('warn',kind==='play'&&ms<=60000);tt.classList.toggle('ad',kind==='ad');tt.classList.toggle('pause',kind!=='play'&&kind!=='ad');
+  if(TH)TH.kind=kind;}
+function startWatch(){if(!TH)return;clearInterval(TH.iv);TH.lw=Date.now();TH.iv=setInterval(watch,WATCH_MS);watch();}
+function watch(){
+  if(!TH||!player)return;var r;try{r=R();}catch(e){return;}var t=r.timer;if(!t||t.hid!==TH.no)return;
+  var now=Date.now();var wall=TH.lw?Math.min(now-TH.lw,document.hidden?70000:2500):0;TH.lw=now;
+  var cid=curVid().id;
+  if(TH.vid!==cid){TH.vid=cid;TH.mainDur=0;TH.lastCt=null;TH.stall=0;TH.credit=0;}
+  var pb=probe();if(!pb)return;
+  var prev=TH.lastCt;TH.lastCt=pb.ct;var kind,ded=0;
+  if(pb.st!==1){TH.stall=0;TH.credit=0;kind='pause';}
+  else if(pb.isAd){TH.stall=0;TH.credit=0;kind='ad';}
+  else if(prev==null){kind=TH.kind||'pause';}
+  else{var dt=pb.ct-prev;
+    if(dt<0){TH.stall=0;TH.credit=0;kind='play';} // 往回拖：不加時間、也不扣
+    else if(dt<=0.05){TH.stall++;if(TH.stall>=3){kind='ad';TH.credit=0;}else{kind=TH.kind||'pause';TH.credit=Math.min(1500,(TH.credit||0)+wall);}} // 播放中但進度不動：多半是廣告或卡住
+    else{TH.stall=0;ded=Math.min(dt*1000,wall+(TH.credit||0)+250);TH.credit=0;kind='play';}}
+  if(ded>0){t.remain=Math.max(0,t.remain-ded);TH.dirty=true;}
+  paintTime(kind,t.remain);
+  if(t.remain<=60000&&!t.warned&&t.total>60000){t.warned=true;saveLocal();API.save();chime(1);API.toast('⏰ 還剩 1 分鐘');}
+  if(t.remain<=0){finishTimer(true);return;}
+  if(TH.dirty&&now-(TH.ls||0)>=LOCAL_SAVE_MS){TH.ls=now;TH.dirty=false;saveLocal();}
+}
 function curVid(){var vs=goodVids();var r=V();if(!vs.length)return {id:'',t:''};if(r.vpos.i>=vs.length||r.vpos.i<0)r.vpos.i=0;return vs[r.vpos.i];}
 function setTitle(){var e=$('th-title');if(e)e.textContent='📺 '+(curVid().t||'哆啦A夢');}
 function playCur(){var c=curVid();if(!player||!c.id)return;setTitle();try{player.loadVideoById({videoId:c.id,startSeconds:Math.floor(V().vpos.t||0)});}catch(e){}}
 function nextVid(k){var r=V();r.vpos={i:(r.vpos.i+k)%Math.max(1,goodVids().length),t:0};API.save();playCur();}
-function savePos(){try{if(player&&player.getCurrentTime){var r=V();r.vpos.t=Math.max(0,player.getCurrentTime()-3);API.save();}}catch(e){}}
+function savePos(){try{if(player&&player.getCurrentTime){var r=V();var pb=probe();
+  // 只有確定是正片才更新觀看進度；廣告（影片 ID 不符、片長異常、currentTime 停住）不蓋掉原本的進度
+  if(pb&&!pb.isAd&&!(TH&&TH.kind==='ad')&&(pb.vid===''||pb.vid===pb.cur)){r.vpos.t=Math.max(0,pb.ct-3);}
+  API.save();}}catch(e){}}
 function exitFS(){try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
-function destroyTheater(){savePos();try{if(player){player.stopVideo&&player.stopVideo();player.destroy();}}catch(e){}player=null;exitFS();var d=$('rw-th');if(d)d.remove();document.body.classList.remove('th-open');var no=TH&&TH.no;TH=null;return no;}
+function destroyTheater(){savePos();try{if(TH&&TH.iv)clearInterval(TH.iv);}catch(e){}try{if(player){player.stopVideo&&player.stopVideo();player.destroy();}}catch(e){}player=null;exitFS();var d=$('rw-th');if(d)d.remove();document.body.classList.remove('th-open');var no=TH&&TH.no;TH=null;return no;}
 function closeTheater(){pauseTimer();var no=destroyTheater();if(no)ticket(no);}
 
 // ---------- 時間到：停止影片、全螢幕遮罩、要家長密碼才能關 ----------
@@ -222,6 +266,12 @@ function timerBanner(){var t=R().timer;if(!t)return '';var h=findH(t.hid);
 function bindBanner(){document.querySelectorAll('[data-rw-ticket]').forEach(function(b){b.onclick=function(){ticket(+b.getAttribute('data-rw-ticket'));};});}
 function tick(){var r;try{r=R();}catch(e){return;}if(r.timeup&&!$('rw-end'))showTimeup();var t=r.timer;
   var mini=$('rw-mini');
+  var hh=t&&findH(t.hid);
+  if(t&&t.endAt&&hh&&hh.yt)pauseTimer(); // 舊版遺留的時鐘計時 → 改成只在正片播放時扣
+  if(t&&hh&&hh.yt){ // 影片獎勵：剩餘時間由放映室 watch() 扣，這裡只負責更新畫面（放映室外不會倒數）
+    if(mini)mini.remove();var ms0=t.remain;var e0=$('rw-time');if(e0){e0.textContent=mmss(ms0);var b0=$('rw-tbar');if(b0)b0.style.width=(100-ms0/t.total*100)+'%';}
+    document.querySelectorAll('.rw-tleft').forEach(function(x){x.textContent=mmss(ms0);});
+    if(ms0<=0)finishTimer(true);return;}
   if(!t||!t.endAt){if(mini)mini.remove();if(t&&$('rw-time'))$('rw-time').textContent=mmss(t.remain);return;}
   var ms=remain(t);
   var e=$('rw-time');if(e){e.textContent=mmss(ms);var b=$('rw-tbar');if(b)b.style.width=(100-ms/t.total*100)+'%';}
@@ -233,8 +283,8 @@ function tick(){var r;try{r=R();}catch(e){return;}if(r.timeup&&!$('rw-end'))show
   if(ms<=0)finishTimer(true);
   else if(!tt&&findH(t.hid)&&findH(t.hid).yt){pauseTimer();} // 影片獎勵：不在放映室就不計時
 }
-setInterval(tick,1000);document.addEventListener('visibilitychange',function(){if(!document.hidden)tick();else savePos();});
-window.addEventListener('pagehide',savePos);
+setInterval(tick,1000);document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();watch();}else{saveLocal();savePos();}});
+window.addEventListener('pagehide',function(){saveLocal();savePos();});
 
 // ---------- 首頁卡片 ----------
 function homeCard(){var r=R();
@@ -286,5 +336,5 @@ function bindParents(){var r=R();
   var vd=$('rw-vdef');if(vd)vd.onclick=function(){if(!confirm('恢復成預設的影片清單？'))return;var r=V();r.vids=DEF_VIDS.slice();r.vbad={};r.vpos={i:0,t:0};API.save();rerender();};
   document.querySelectorAll('[data-adj]').forEach(function(b){b.onclick=function(){r.bal=Math.max(0,r.bal+parseInt(b.getAttribute('data-adj'),10));API.save();hudBank();rerender();};});}
 
-window.ZYReward={_pin:function(t,f,c,o){pinPad(t,f,c,o);},init:function(api){API=api;V();hudBank();setTimeout(tick,500);},theater:theater,_p:function(){return player;},_vids:goodVids,earn:earn,bank:bank,ticket:ticket,homeCard:homeCard,bindHome:bindHome,parentsCard:parentsCard,bindParents:bindParents,hudBank:hudBank,R:R,_finish:finishTimer,_today:today};
+window.ZYReward={_pin:function(t,f,c,o){pinPad(t,f,c,o);},init:function(api){API=api;V();hudBank();setTimeout(tick,500);},theater:theater,_p:function(){return player;},_watch:watch,_vids:goodVids,earn:earn,bank:bank,ticket:ticket,homeCard:homeCard,bindHome:bindHome,parentsCard:parentsCard,bindParents:bindParents,hudBank:hudBank,R:R,_finish:finishTimer,_today:today};
 })();

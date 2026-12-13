@@ -70,8 +70,8 @@ function load(){try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
     S.ver=2;}
 }
 function save(){if(window.ZYDad&&window.ZYDad.on())return; // 爸爸測試模式：不寫入
-  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-  try{if(window.ZYCloud)window.ZYCloud.onSave(S);}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  try{if(window.ZYCloud)window.ZYCloud.onSave(S);}catch(e){}}
 load();
 // ---------- no-repeat queues（抽完整輪才重洗） ----------
 function qState(key,ids){var q=S.q[key];
