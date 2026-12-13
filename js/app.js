@@ -431,7 +431,7 @@ function bossIntro(){
   var hist=S.tests.slice(-1)[0];var t=window.ZYP.secs('input');
   h('<div class="big-result">👾</div><h1>最終測試</h1><p class="sub">太空怪獸會唸 '+BOSSN+' 個詞，<br>請你用注音鍵盤把注音<b>拼出來</b>！</p>'+
    '<div class="card center">'+window.ZYP.runStr('zy:boss',true)+window.ZYP.badgeStr('zy:boss')+'<div class="muted">答對 '+window.ZYP.passNeed(BOSSN)+' 題以上算過關，過關 3 次（詞都不一樣）拿 1 顆星</div></div>'+
-   '<div class="card"><p style="margin:0 0 6px">✏️ 範例：聽到「蜘蛛」→ 寫 <b>ㄓ ㄓㄨ</b></p><p class="muted" style="margin:0">・一個字拼完按「空格」再拼下一個字<br>・一聲不用加符號；輕聲「˙」放前面或後面都可以<br>・可以按 🔊 重聽（不會重新計時）<br>'+(t?'・⏱ 每題 <b>'+t+' 秒</b>（唸完才開始算），時間到就自動交卷，算「不會」<br>':'')+'・每次考的詞都不一樣，'+scopeSounds().reduce(function(n,s){return n+WORDS[s].filter(bossOK).length;},0)+' 個詞輪流考（📜 古文長句不考聽寫）</p></div>'+
+   '<div class="card"><p style="margin:0 0 6px">✏️ 範例：聽到「蜘蛛」→ 寫 <b>ㄓ ㄓㄨ</b></p><p class="muted" style="margin:0">・一聲不用加符號，拼完按「空格」換下一個字<br>・二、三、四聲按完聲調（ˊ ˇ ˋ）會自動換下一個字，不用再按空格<br>・輕聲「˙」放前面或後面都可以：放後面（ㄗ˙）會自動換字；放前面（˙ㄗ）就打完再按空格<br>・可以按 🔊 重聽（不會重新計時）<br>'+(t?'・⏱ 每題 <b>'+t+' 秒</b>（唸完才開始算），時間到就自動交卷，算「不會」<br>':'')+'・每次考的詞都不一樣，'+scopeSounds().reduce(function(n,s){return n+WORDS[s].filter(bossOK).length;},0)+' 個詞輪流考（📜 古文長句不考聽寫）</p></div>'+
    '<p class="center" style="margin:6px 0">📋 測試範圍：<b>'+SCOPE_NAME[bossScope()]+'</b><br><span class="muted">（家長可在 👨‍👦 家長專區更改）</span></p>'+
    (hist?'<p class="center muted">上次成績：'+hist.score+' / '+hist.total+'</p>':'')+
    '<button class="btn" id="start">開始挑戰 ⚔️</button><button class="btn ghost" id="back">⬅ 回注音練習</button>');
@@ -456,18 +456,27 @@ function bossQ(){
    (S.settings.showHanzi?'<div class="q-word">'+esc(w.word)+'</div>':'<div class="q-word" style="font-size:40px">'+w.word.split('').map(function(){return '❓';}).join('')+'</div>')+
    '<p class="center muted" style="margin:0">（共 '+w.word.length+' 個字）</p>'+
    '<button class="speak" id="say">🔊 再聽一次</button>'+
-   '<div class="answer-box" id="ans"></div><div class="kbd" id="kbd"></div>'+
+   '<div class="answer-box" id="ans"></div><p class="center muted kb-tip" style="margin:6px 0 0;font-size:14px">💡 一聲按「空格」換下一個字；二、三、四聲按完聲調會自動換字。<br>輕聲「˙」打在字的後面也會自動換字；打在前面就打完再按空格。</p><div class="kbd" id="kbd"></div>'+
    '<button class="btn green" id="submit">✅ 寫好了，下一題</button>';
   h(html);
   var kb='';KB_ROWS.forEach(function(r){r.split('').forEach(function(c){kb+='<button class="key" data-c="'+c+'">'+c+'</button>';});});
   kb+='<button class="key tone" data-c="ˊ">ˊ</button><button class="key tone" data-c="ˇ">ˇ</button><button class="key tone" data-c="ˋ">ˋ</button>';
-  kb+='<button class="key tone" data-c="˙">˙</button><button class="key fn span4" data-c=" ">空格（下一個字）</button><button class="key fn" data-c="clear" style="font-size:15px">清除</button><button class="key del span2" data-c="back">⌫</button>';
+  kb+='<button class="key tone" data-c="˙">˙</button><button class="key fn span4" data-c=" " style="font-size:15px">空格（一聲／換字）</button><button class="key fn" data-c="clear" style="font-size:15px">清除</button><button class="key del span2" data-c="back">⌫</button>';
   document.getElementById('kbd').innerHTML=kb;
   function render(){var a=document.getElementById('ans');var parts=input.split(' ');a.innerHTML=parts.map(function(p,i){return '<span>'+esc(p)+(i===parts.length-1?'<span class="cur"></span>':'')+'</span>';}).join('<span class="sp"></span>');}
   render();
   var tm=window.ZYP.timer('input',document.getElementById('qtimer'),function(){submit(true);});
   document.getElementById('kbd').onclick=function(e){if(sent)return;var b=e.target.closest('.key');if(!b)return;var c=b.getAttribute('data-c');
-    if(c==='back')input=input.slice(0,-1);else if(c==='clear')input='';else if(c===' '){if(input&&!/ $/.test(input))input+=' ';}else input+=c;render();};
+    if(c==='back'){ // t78u：剛按聲調自動加的空格（結尾是「聲調＋空格」）→ 聲調和空格一起刪；一聲自己按的空格 → 只刪空格
+      if(/[ˊˇˋ˙] $/.test(input))input=input.slice(0,-2);else input=input.slice(0,-1);}
+    else if(c==='clear')input='';
+    else if(c===' '){if(input&&!/ $/.test(input))input+=' ';} // 一聲：按空格換下一個字；重複的空格忽略
+    else if(/^[ˊˇˋ˙]$/.test(c)){ // t78u：標準注音輸入習慣——二、三、四聲按完聲調自動換字；輕聲 ˙ 打在字的後面也自動換字，打在最前面（˙ㄗ）則不自動換字
+      var cur=input.slice(input.lastIndexOf(' ')+1); // 目前正在打的這個字
+      input+=c;
+      if(/[ㄅ-ㄩ]/.test(cur)&&!/[ˊˇˋ˙]/.test(cur))input+=' ';} // 這個字已有注音符號、而且還沒有聲調 → 自動加空格
+    else input+=c;
+    render();};
   document.getElementById('say').onclick=function(){sayWord(w);};
   setTimeout(function(){if(!sent)playAudio(w.aud,w.word,function(){if(!sent)tm.start();});tm.soon(6000);},350);
   function submit(timeout){if(sent)return;
