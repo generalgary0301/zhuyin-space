@@ -12,7 +12,7 @@ var BASE=(function(){
 
 function S(){return API.S();}
 function esc(s){return API.esc(String(s==null?'':s));}
-function P(){var s=S();if(!s.pz)s.pz={seen:{},log:[],tier:1};var p=s.pz;p.seen=p.seen||{};p.log=p.log||[];if(!p.tier)p.tier=1;return p;}
+function P(){var s=S();if(!s.pz)s.pz={seen:{},log:[],tier:1};var p=s.pz;p.seen=p.seen||{};p.log=p.log||[];if(typeof p.tier!=='number')p.tier=1;return p;}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
 
@@ -438,7 +438,7 @@ function renderQ(){
   G.cur={it:it,q:q,done:false,shownAt:Date.now(),picked:[]};
   var modeLabel={build:'🧩 拼拼看',choice:'☑️ 選選看',balloon:'🎈 射氣球',special:(G.uid==='u02'?'🧭 找朋友':'🔍 部首大挑戰')}[G.mode];
   var html='<div class="pz-qbox"><div class="pz-qhead">'+
-    '<button class="btn ghost" id="pz-quit" style="padding:6px 12px;font-size:14px">✖ 離開</button>'+
+    '<button class="btn ghost" id="pz-quit">✖ 離開</button>'+
     '<span>'+G.u.icon+' '+esc(G.u.name)+'・'+modeLabel+'</span>'+
     '<span>第 '+(G.idx+1)+' / '+G.qs.length+' 題'+(it.retried?'（🔁 錯題複習）':'')+'</span></div>'+
     '<div class="pz-qprompt">'+esc(q.prompt)+'</div>';
@@ -452,7 +452,7 @@ function renderQ(){
   if(q.kind==='build'){
     html+='<div class="pz-slots" id="pz-slots">'+q.slots.map(function(_,i){return '<div class="pz-slot" id="pz-sl-'+i+'">？</div>';}).join('')+'</div>'+
       '<div class="pz-pool" id="pz-pool">'+q.pool.map(function(ch,i){return '<button class="pz-pbtn" data-pi="'+i+'" data-ch="'+esc(ch)+'">'+esc(ch)+'</button>';}).join('')+'</div>'+
-      '<div class="center" style="margin-top:8px"><button class="btn ghost" id="pz-clr" style="padding:6px 14px;font-size:14px">↩️ 重選</button></div>';
+      '<div class="center" style="margin-top:8px"><button class="btn ghost" id="pz-clr">↩️ 重選</button></div>';
   } else if(q.kind==='balloon'){
     html+='<div class="pz-arena" id="pz-arena"></div>';
   } else {

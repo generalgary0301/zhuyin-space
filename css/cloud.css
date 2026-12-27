@@ -1,5 +1,5 @@
 /* 律恩帳號登入與遠端暫停（由 js/cloud.js 注入，未登入不改變原站行為） */
-#zy-cloud-chip{display:inline-flex;align-items:center;gap:4px;min-width:44px;min-height:40px;
+#zy-cloud-chip{display:inline-flex;align-items:center;gap:4px;min-width:44px;min-height:44px;white-space:nowrap;flex-shrink:0;
   border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:700 12px/1.1 inherit;padding:6px 8px;cursor:pointer}
 #zy-cloud-chip .dot{width:7px;height:7px;border-radius:50%;background:#9aa6bf;flex:none}
 #zy-cloud-chip.on .dot{background:#3ddc97;box-shadow:0 0 0 3px rgba(61,220,151,.25)}

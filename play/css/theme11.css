@@ -167,3 +167,6 @@ input,select,textarea{font-size:17px;border-radius:12px;border:2px solid #e3d5b8
 /* 爸爸模式橫幅在淺色上 */
 #dad-banner{top:64px}
 body.pg-locked #app,body.pg-locked .hud,body.pg-locked header,body.pg-locked .top{filter:blur(14px);pointer-events:none}
+
+/* 440px topbar overflow fix */
+@media(max-width:440px){#topbar{padding:6px 4px!important;gap:3px!important}.hud{gap:4px!important;font-size:14px!important}.hud span{padding:2px 4px!important}.hud-bank{padding:4px 6px!important;font-size:14px!important}#zy-cloud-chip{padding:4px 6px!important;font-size:11px!important}.icon-btn{width:44px!important;height:44px!important;font-size:20px!important}.tb-right{gap:3px!important}}

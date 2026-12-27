@@ -121,3 +121,10 @@ h2{font-size:22px;margin:8px 0}
 h2.galaxy{font-size:20px;margin:18px 2px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 h2.galaxy span{font-size:15px;opacity:.75;font-weight:600}
 .grp{font-size:14px;opacity:.7;margin:12px 0 2px;border-top:1px solid rgba(255,255,255,.15);padding-top:6px}
+
+/* Touch-target & 412px Android topbar polish */
+.icon-btn{flex-shrink:0;min-width:44px;min-height:44px}
+.hud-bank{min-height:44px;min-width:44px;padding:4px 10px}
+@media(max-width:440px){#topbar{padding:6px 6px;gap:4px}.icon-btn{width:44px;height:44px;font-size:21px}.hud{gap:6px;font-size:15px}.hud-bank{padding:4px 7px;font-size:14px}.tb-right{gap:4px}}
+
+.mini{min-height:44px;min-width:44px}
