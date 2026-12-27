@@ -548,6 +548,7 @@ function parents(){
   if(window.ZYMul)html+=window.ZYMul.parentsCard();
   if(window.ZYAdv)html+=window.ZYAdv.parentsCard();
   if(window.ZYXg)html+=window.ZYXg.parentsCard();
+  if(window.ZYAstro)html+=window.ZYAstro.parentsCard();
   html+='<button class="btn ghost" id="reset" style="color:#ff9aa8">🗑️ 清除所有進度</button><button class="btn" id="back">⬅ 回太空基地</button>';
   h(html);
   var r=document.getElementById('set-rate');r.value=String(S.settings.speed||1);
@@ -586,6 +587,7 @@ if(window.ZYMath)window.ZYMath.init(Object.assign({back:base},API2));
 if(window.ZYMul)window.ZYMul.init(Object.assign({back:base},API2));
 if(window.ZYAdv)window.ZYAdv.init(Object.assign({back:chinese},API2));
 if(window.ZYXg)window.ZYXg.init(Object.assign({back:chinese},API2));
+if(window.ZYAstro)window.ZYAstro.init(Object.assign({back:base},API2));
 if(window.ZYReward)window.ZYReward.init(Object.assign({base:base},API2));
 if(window.ZYDad)window.ZYDad.init(Object.assign({base:base},API2));
 base();

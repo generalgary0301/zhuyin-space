@@ -1,0 +1,90 @@
+/* 🧑‍🚀 測試太空人（js/astro.js）— 原站與 /play/ 共用 */
+.as-unit{display:flex;gap:14px;align-items:center;width:100%;text-align:left;color:inherit;font-family:inherit;border:none;font-size:20px;cursor:pointer}
+.as-unit b{font-size:24px}
+.as-uicon{font-size:44px}
+.as-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.as-mode{border:none;border-radius:20px;padding:14px 10px;color:#10233b;font-family:inherit;font-size:20px;box-shadow:0 5px 0 rgba(0,0,0,.25);cursor:pointer;min-height:150px}
+.as-mode.m-write{background:#ffd8a8}.as-mode.m-match{background:#b2f2bb}.as-mode.m-check{background:#a5d8ff}.as-mode.m-shoot{background:#fcc2d7}
+.as-mode.m-mix{background:linear-gradient(135deg,#ffd166,#f783ac);grid-column:1/-1}
+.as-mode:active{transform:translateY(3px);box-shadow:none}
+.as-micon{font-size:38px}
+.as-mdesc{font-size:14px;margin-top:4px;opacity:.85}
+.as-mprog{font-size:13px;margin-top:6px;font-weight:700}
+.as-tip{font-size:17px;line-height:1.6}
+.as-top{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:16px}
+.as-x{border:none;border-radius:12px;width:42px;height:42px;font-size:20px;background:rgba(255,255,255,.15);color:inherit}
+.as-name{flex:1;font-weight:700}
+.as-prog{background:rgba(255,255,255,.15);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.as-lives{white-space:nowrap}
+.as-card{color:#fff}
+.as-tag{display:inline-block;background:#ffd166;color:#3b2a00;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700;margin-bottom:6px}
+.as-qtext{font-size:22px;line-height:1.55;font-weight:700;margin:4px 0 8px}
+.as-show{font-size:40px;font-weight:900;text-align:center;letter-spacing:2px;margin:8px 0 12px;color:#ffe066}
+.as-qm{color:#fff}
+.as-fields{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin:10px 0}
+.as-field{border:3px solid rgba(255,255,255,.3);border-radius:16px;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;padding:8px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.as-field small{font-size:14px;opacity:.8}
+.as-field span{font-size:30px;font-weight:900;letter-spacing:1px;min-height:36px}
+.as-field.on{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.35)}
+.as-field.good{border-color:#51cf66;background:rgba(81,207,102,.2)}
+.as-field.bad{border-color:#ff6b81;background:rgba(255,107,129,.2)}
+.as-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+.as-keys button{border:none;border-radius:14px;height:58px;font-size:28px;font-weight:900;background:#fff;color:#1c2a5a;box-shadow:0 4px 0 #9aa7c7;font-family:inherit;touch-action:manipulation}
+.as-keys button.op{background:#74c0fc}
+.as-keys button.fn{background:#ffa8a8}
+.as-keys button:active{transform:translateY(3px);box-shadow:none}
+.as-keys button[disabled],.as-field[disabled]{opacity:.7}
+.as-scratch{margin:8px 0;background:rgba(255,255,255,.06);border-radius:14px;padding:6px 10px}
+.as-scratch summary{font-size:16px;padding:6px 0;cursor:pointer}
+.as-canvas{display:block;width:100%;height:220px;background:#fffdf5;border-radius:12px;touch-action:none;-webkit-user-select:none;user-select:none}
+.as-clear{font-size:16px;padding:8px}
+.as-hint{font-size:14px;text-align:center}
+.as-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.as-opts.col{grid-template-columns:1fr}
+.as-opt{border:none;border-radius:18px;min-height:70px;font-size:28px;font-weight:900;background:#fff;color:#1c2a5a;box-shadow:0 5px 0 #9aa7c7;font-family:inherit;padding:8px;touch-action:manipulation}
+.as-opt.tf{font-size:40px}
+.as-opt .as-box{margin-right:10px;opacity:.6}
+.as-opt.good{background:#b2f2bb;box-shadow:0 5px 0 #2f9e44}
+.as-opt.bad{background:#ffc9c9;box-shadow:0 5px 0 #c92a2a}
+.as-opt:disabled{opacity:1}
+.as-match{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:70px;margin:10px 0;touch-action:none}
+.as-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.as-line{stroke:#ffd166;stroke-width:5;stroke-linecap:round}
+.as-line.temp{stroke-dasharray:8 6;opacity:.8}
+.as-line.good{stroke:#51cf66}.as-line.bad{stroke:#ff6b81;stroke-dasharray:6 6}
+.as-col{display:flex;flex-direction:column;gap:12px;position:relative;z-index:2}
+.as-node{border:none;border-radius:16px;min-height:62px;font-size:24px;font-weight:900;background:#fff;color:#1c2a5a;box-shadow:0 4px 0 #9aa7c7;font-family:inherit;touch-action:none}
+.as-node.ans{font-size:30px;background:#e7f5ff}
+.as-node.linked{outline:4px solid #ffd166}
+.as-node.sel{outline:4px solid #ff922b;transform:scale(1.04)}
+.as-mine{font-size:15px;margin:6px 0;opacity:.9}
+#as-fb{margin:10px 0}
+.as-fbcard{border-radius:20px;padding:14px;text-align:center;background:rgba(255,255,255,.12)}
+.as-fbcard.ok{background:rgba(81,207,102,.25)}
+.as-fbcard.bad{background:rgba(255,107,129,.22)}
+.as-fbtitle{font-size:26px;font-weight:900}
+.as-fbans{font-size:20px;margin:6px 0}
+.as-fbans b{color:#ffe066}
+.as-note{font-size:17px;margin:6px 0;background:rgba(255,209,102,.2);border-radius:12px;padding:6px}
+.as-fbexp{font-size:18px;line-height:1.5;margin:6px 0 4px}
+.as-out{color:#ffc9c9;font-weight:700}
+.as-resbig{font-size:30px;font-weight:900}
+.as-resrow{font-size:20px;margin-top:6px}
+/* 射氣球 */
+.as-game{color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.as-qbar{background:rgba(255,255,255,.1);border-radius:18px;padding:8px 12px;text-align:center}
+.as-qbar .as-qtext{font-size:21px}
+.as-timer{height:10px;border-radius:999px;background:rgba(255,255,255,.15);margin:8px 0;overflow:hidden}
+.as-timer i{display:block;height:100%;width:100%;background:#51cf66}
+.as-timer.low i{background:#ff6b81}
+.as-timer.off{display:none}
+.as-arena{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(#1b2a6b,#3b5bdb 70%,#4c6ef5);min-height:300px}
+.as-ship{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:40px;pointer-events:none}
+.as-balloon{position:absolute;left:0;top:0;border:none;border-radius:50% 50% 48% 48%;color:#1c2a5a;font-family:inherit;font-weight:900;font-size:34px;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12),0 6px 12px rgba(0,0,0,.25);will-change:transform;padding:0}
+.as-balloon i{position:absolute;left:50%;bottom:-16px;width:2px;height:22px;background:rgba(255,255,255,.7)}
+.as-balloon.pop{animation:aspop .35s forwards}
+.as-balloon.wrong{animation:asshake .35s}
+.as-balloon.right{outline:5px solid #fff;box-shadow:0 0 0 10px #51cf66}
+@keyframes aspop{to{transform:scale(1.6);opacity:0}}
+@keyframes asshake{25%{margin-left:-8px}75%{margin-left:8px}}
+@media (max-width:380px){.as-qtext{font-size:19px}.as-show{font-size:32px}.as-node{font-size:20px}.as-match{gap:50px}}

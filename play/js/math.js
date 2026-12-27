@@ -515,10 +515,11 @@ function hub(){stopSay();API.hud();
   var html='<div class="muted">🏠 太空基地</div><div class="ship">🔢</div><h1>數學星系</h1><p class="sub">由下往上：看動畫學方法 → 心算練習 → 進位退位特訓（完成 '+nd+' / '+ns.length+'）</p>';
   html+=window.ZYP.ruleHTML();
   html+='<div class="card mtip">🧠 心算小撇步：<b>湊十</b>（8＋5＝8＋2＋3）、<b>破十</b>（13－5＝10－5＋3）、<b>拆數</b>（26＋17＝26＋10＋7）、<b>整十數</b>（30＋40＝7 個十）</div>';
+  if(window.ZYAstro)html+=window.ZYAstro.entry();
   var mp=window.ZYP.mapHTML(ns);html+=mp.html;
   html+='<p class="muted center" style="margin-top:14px">依教育部十二年國教數學課綱：一年級 20 以內加減、合十拆十、二位數加減；二年級直式（加法到二次進位、減法一次退位）</p>';
   html+='<button class="btn ghost" id="back">⬅ 回太空基地</button>';
-  API.h(html);window.ZYP.bindMap(document,ns,mp.sts,openNode);$('back').onclick=API.back;}
+  API.h(html);window.ZYP.bindMap(document,ns,mp.sts,openNode);if(window.ZYAstro)window.ZYAstro.bindEntry();$('back').onclick=API.back;}
 function starsTotal(){var m=M(),n=0;for(var k in m.lv)n+=m.lv[k].stars||0;return n;}
 function campStars(){var m=M(),n=0;for(var k in m.camp)n+=m.camp[k].stars||0;return n;}
 
