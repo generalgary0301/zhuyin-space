@@ -193,6 +193,7 @@ function base(){
   if(window.ZYMul)html+='<div class="planet-grid" style="margin-top:12px"><button class="planet galaxy-btn wide" id="go-mul" style="background:linear-gradient(135deg,#7950f2,#e64980)"><div class="orb" style="font-size:40px">✖️</div><div class="pname" style="font-size:26px">✖️ 九九乘法</div><div class="pstars">先學算法・口訣表・太空射擊（簡單／有點難／挑戰）</div></button></div>';
   if(window.ZYXg)html+='<div class="planet-grid" style="margin-top:12px">'+window.ZYXg.baseEntry()+'</div>';
   if(window.ZYReward)html+='<div class="planet-grid" style="margin-top:12px">'+window.ZYReward.homeCard()+'</div>';
+  if(window.ZYMoney)html+='<div class="planet-grid" style="margin-top:12px">'+window.ZYMoney.baseEntry()+'</div>';
   html+='<p class="muted center" style="margin-top:16px">內容依教育部十二年國教課綱（國小一、二年級）設計・兩個星系可以自由選・進度只存在這台裝置（'+esc(window.ZYP.device().name||'')+'）・右上角 👨‍👦 是家長專區</p>';
   html+='<a class="btn ghost" id="go-orig" href="../" style="display:block;text-align:center;text-decoration:none">⬅ 回原本的學習基地</a>';
   h(html);
@@ -201,6 +202,7 @@ function base(){
   if(window.ZYMul)document.getElementById('go-mul').onclick=function(){window.ZYMul.open();};
   if(window.ZYXg)window.ZYXg.bindEntry();
   if(window.ZYReward)window.ZYReward.bindHome();
+  if(window.ZYMoney)window.ZYMoney.bindEntry();
 }
 function strokeCount(){var Z=window.ZYStroke;if(!Z)return [0,0];return [Z.order.filter(function(c){return Z.symDone(c);}).length,Z.order.length];}
 function chinese(){
@@ -560,6 +562,7 @@ function parents(){
   if(window.ZYAdv)html+=window.ZYAdv.parentsCard();
   if(window.ZYXg)html+=window.ZYXg.parentsCard();
   if(window.ZYAstro)html+=window.ZYAstro.parentsCard();
+  if(window.ZYMoney)html+=window.ZYMoney.parentsCard();
   html+='<button class="btn ghost" id="reset" style="color:#ff9aa8">🗑️ 清除所有進度</button><button class="btn" id="back">⬅ 回太空基地</button>';
   h(html);
   var r=document.getElementById('set-rate');r.value=String(S.settings.speed||1);
@@ -579,6 +582,7 @@ function parents(){
   if(window.ZYAdv)window.ZYAdv.bindParents();
   if(window.ZYXg)window.ZYXg.bindParents();
   if(window.ZYReward)window.ZYReward.bindParents();
+  if(window.ZYMoney)window.ZYMoney.bindParents();
   window.ZYP.bindDevice(parents);
   document.getElementById('reset').onclick=function(){if(confirm('確定要清除所有星星、徽章和紀錄嗎？')){localStorage.removeItem(KEY);load();hud();parents();}};
   document.getElementById('back').onclick=base;
@@ -599,6 +603,7 @@ if(window.ZYMul)window.ZYMul.init(Object.assign({back:base},API2));
 if(window.ZYAdv)window.ZYAdv.init(Object.assign({back:chinese},API2));
 if(window.ZYXg)window.ZYXg.init(Object.assign({back:chinese},API2));
 if(window.ZYAstro)window.ZYAstro.init(Object.assign({back:base},API2));
+if(window.ZYMoney)window.ZYMoney.init(Object.assign({back:base},API2));
 if(window.ZYReward)window.ZYReward.init(Object.assign({base:base},API2));
 if(window.ZYDad)window.ZYDad.init(Object.assign({base:base},API2));
 base();
