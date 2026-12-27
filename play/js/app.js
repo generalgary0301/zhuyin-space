@@ -142,7 +142,7 @@ var CHEER=['沒關係，再聽一次 💪','差一點點！加油 🌈','太空�
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 function missionStars(key){return S.missions[key]||0;}
 function totalStars(){var n=0,p=S.lvp||{};for(var k in p){if(k.indexOf('L:')===0)continue;n+=p[k].stars||0;}return n;}
-function badgeCount(){var n=SOUNDS.filter(planetDone).length;n+=MIXES.filter(function(m){return window.ZYP.done(mixKey(m[0]+m[1]));}).length;if(window.ZYP.done('zy:boss'))n++;if(lrnDone())n++;if(window.ZYStroke&&window.ZYStroke.allDone())n++;if(window.ZYRad)n+=window.ZYRad.badges();if(window.ZYMath)n+=window.ZYMath.badges();if(window.ZYMul)n+=window.ZYMul.badges();if(window.ZYXg)n+=window.ZYXg.badges();if(window.ZYAdv)n+=window.ZYAdv.badges();return n;}
+function badgeCount(){var n=SOUNDS.filter(planetDone).length;n+=MIXES.filter(function(m){return window.ZYP.done(mixKey(m[0]+m[1]));}).length;if(window.ZYP.done('zy:boss'))n++;if(lrnDone())n++;if(window.ZYStroke&&window.ZYStroke.allDone())n++;if(window.ZYRad)n+=window.ZYRad.badges();if(window.ZYMath)n+=window.ZYMath.badges();if(window.ZYMul)n+=window.ZYMul.badges();if(window.ZYXg)n+=window.ZYXg.badges();if(window.ZYAdv)n+=window.ZYAdv.badges();if(window.ZYPz)n+=window.ZYPz.badges();return n;}
 function hud(){if(window.ZYReward)try{window.ZYReward.hudBank();}catch(e){}document.getElementById('hud-fuel').textContent=S.fuel;document.getElementById('hud-stars').textContent=totalStars();document.getElementById('hud-badges').textContent=badgeCount();}
 function starStr(n,max){max=max||3;var s='';for(var i=0;i<max;i++)s+=i<n?'⭐':'☆';return s;}
 
@@ -192,6 +192,7 @@ function base(){
   html+='<button class="planet galaxy-btn wide" id="go-math" style="background:linear-gradient(135deg,#48dbfb,#6c5ce7)"><div class="orb" style="font-size:40px">＋</div><div class="pname" style="font-size:26px">🔢 數學星系</div><div class="pstars">加法・減法・進位退位・心算</div></button></div>';
   if(window.ZYMul)html+='<div class="planet-grid" style="margin-top:12px"><button class="planet galaxy-btn wide" id="go-mul" style="background:linear-gradient(135deg,#7950f2,#e64980)"><div class="orb" style="font-size:40px">✖️</div><div class="pname" style="font-size:26px">✖️ 九九乘法</div><div class="pstars">先學算法・口訣表・太空射擊（簡單／有點難／挑戰）</div></button></div>';
   if(window.ZYXg)html+='<div class="planet-grid" style="margin-top:12px">'+window.ZYXg.baseEntry()+'</div>';
+  if(window.ZYPz)html+='<div class="planet-grid" style="margin-top:12px">'+window.ZYPz.baseEntry()+'</div>';
   if(window.ZYReward)html+='<div class="planet-grid" style="margin-top:12px">'+window.ZYReward.homeCard()+'</div>';
   if(window.ZYMoney)html+='<div class="planet-grid" style="margin-top:12px">'+window.ZYMoney.baseEntry()+'</div>';
   html+='<p class="muted center" style="margin-top:16px">內容依教育部十二年國教課綱（國小一、二年級）設計・兩個星系可以自由選・進度只存在這台裝置（'+esc(window.ZYP.device().name||'')+'）・右上角 👨‍👦 是家長專區</p>';
@@ -201,6 +202,7 @@ function base(){
   document.getElementById('go-math').onclick=function(){window.ZYMath.open();};
   if(window.ZYMul)document.getElementById('go-mul').onclick=function(){window.ZYMul.open();};
   if(window.ZYXg)window.ZYXg.bindEntry();
+  if(window.ZYPz)window.ZYPz.bindEntry();
   if(window.ZYReward)window.ZYReward.bindHome();
   if(window.ZYMoney)window.ZYMoney.bindEntry();
 }
@@ -216,11 +218,13 @@ function chinese(){
   var mp=window.ZYP.mapHTML(items,{cls:'zones'});html+=mp.html;
   if(window.ZYAdv)html+=window.ZYAdv.zoneEntry();
   if(window.ZYXg)html+=window.ZYXg.entry();
+  if(window.ZYPz)html+=window.ZYPz.entry();
   html+='<button class="btn ghost" id="back">⬅ 回太空基地</button>';
   h(html);
   window.ZYP.bindMap($app,items,mp.sts,function(it){if(it.key==='stroke')window.ZYStroke.open();else if(it.key==='zy')home();else window.ZYRad.open();});
   if(window.ZYAdv)window.ZYAdv.bindEntries(chinese);
   if(window.ZYXg)window.ZYXg.bindEntry();
+  if(window.ZYPz)window.ZYPz.bindEntry();
   document.getElementById('back').onclick=base;
 }
 
@@ -561,6 +565,7 @@ function parents(){
   if(window.ZYMul)html+=window.ZYMul.parentsCard();
   if(window.ZYAdv)html+=window.ZYAdv.parentsCard();
   if(window.ZYXg)html+=window.ZYXg.parentsCard();
+  if(window.ZYPz)html+=window.ZYPz.parentsCard();
   if(window.ZYAstro)html+=window.ZYAstro.parentsCard();
   if(window.ZYMoney)html+=window.ZYMoney.parentsCard();
   html+='<button class="btn ghost" id="reset" style="color:#ff9aa8">🗑️ 清除所有進度</button><button class="btn" id="back">⬅ 回太空基地</button>';
@@ -581,6 +586,7 @@ function parents(){
   if(window.ZYMul)window.ZYMul.bindParents();
   if(window.ZYAdv)window.ZYAdv.bindParents();
   if(window.ZYXg)window.ZYXg.bindParents();
+  if(window.ZYPz)window.ZYPz.bindParents();
   if(window.ZYReward)window.ZYReward.bindParents();
   if(window.ZYMoney)window.ZYMoney.bindParents();
   window.ZYP.bindDevice(parents);
@@ -602,6 +608,7 @@ if(window.ZYMath)window.ZYMath.init(Object.assign({back:base},API2));
 if(window.ZYMul)window.ZYMul.init(Object.assign({back:base},API2));
 if(window.ZYAdv)window.ZYAdv.init(Object.assign({back:chinese},API2));
 if(window.ZYXg)window.ZYXg.init(Object.assign({back:chinese},API2));
+  if(window.ZYPz)window.ZYPz.init(Object.assign({back:chinese},API2));
 if(window.ZYAstro)window.ZYAstro.init(Object.assign({back:base},API2));
 if(window.ZYMoney)window.ZYMoney.init(Object.assign({back:base},API2));
 if(window.ZYReward)window.ZYReward.init(Object.assign({base:base},API2));
